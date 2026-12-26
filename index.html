@@ -24,6 +24,13 @@
       --shadow: 0 4px 18px rgba(31, 36, 33, 0.06);
       --radius: 14px;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+      /* สีประจำฝ่ายโทนกระดาษญี่ปุ่น */
+      --c-manager: #B4483A;
+      --c-world: #365247;
+      --c-character: #9C6B3B;
+      --c-research: #446078;
+      --c-plot: #6B5170;
+      --c-editor: #5A6340;
     }
 
     [data-theme="dark"] {
@@ -38,6 +45,12 @@
       --stamp: #D66D5E;
       --stamp-soft: #33211E;
       --shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+      --c-manager: #E07A6B;
+      --c-world: #7FA797;
+      --c-character: #C99A6B;
+      --c-research: #7FA1BD;
+      --c-plot: #A88BAE;
+      --c-editor: #9CA67C;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -51,7 +64,7 @@
 
     .app {
       display: flex; flex-direction: column;
-      height: 100dvh; max-width: 900px; margin: 0 auto;
+      height: 100dvh; max-width: 960px; margin: 0 auto;
       background: var(--bg);
     }
 
@@ -94,92 +107,157 @@
     .tab-pane { display: none; flex: 1; flex-direction: column; overflow: hidden; }
     .tab-pane.active { display: flex; }
 
-    /* Animated Japanese Team Studio Bar */
-    .team-strip {
-      display: flex; gap: 8px; padding: 10px 12px 8px;
-      overflow-x: auto; flex-shrink: 0;
+    /* Writers' Room Team Bar */
+    .team-header {
       background: var(--bg-elev);
       border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      padding: 8px 12px 7px;
+    }
+    .team-strip {
+      display: flex; gap: 7px;
+      overflow-x: auto;
       scrollbar-width: none;
     }
     .team-strip::-webkit-scrollbar { display: none; }
+    @media (min-width: 720px) {
+      .team-strip { display: grid; grid-template-columns: repeat(6, 1fr); overflow-x: visible; }
+    }
 
     .agent-card {
-      flex: 0 0 auto; min-width: 118px;
+      flex: 0 0 auto; min-width: 122px;
       background: var(--bg); border: 1.5px solid var(--border);
-      border-radius: 12px; padding: 8px 10px;
-      display: flex; align-items: center; gap: 8px;
+      border-radius: 12px; padding: 7px 8px;
+      display: flex; align-items: center; gap: 7px;
       cursor: pointer; transition: all 0.2s ease; position: relative;
+      opacity: 0.52;
+    }
+    @media (min-width: 720px) {
+      .agent-card { min-width: 0; padding: 7px 8px; }
+    }
+    .agent-card.attending, .agent-card.active { opacity: 1; }
+    .agent-card.attending {
+      border-color: var(--role-color, var(--accent));
+      background: var(--bg-elev);
     }
     .agent-card.active {
-      border-color: var(--accent); background: var(--accent-soft);
+      border-color: var(--role-color, var(--accent));
+      background: var(--accent-soft);
       box-shadow: var(--shadow);
     }
+    .agent-card[data-agent="manager"].attending {
+      background: var(--stamp-soft);
+    }
     .agent-avatar {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: var(--bg-elev); border: 1px solid var(--border);
+      width: 30px; height: 30px; border-radius: 9px;
+      background: var(--bg-elev); border: 1px solid var(--role-color, var(--border));
+      color: var(--role-color, var(--text));
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .agent-card.active .agent-avatar svg { animation: gentleBob 2.8s ease-in-out infinite; }
-    .agent-card.working .agent-avatar { border-color: var(--stamp); }
-    .agent-card.working .agent-avatar svg { animation: workBounce 0.7s ease-in-out infinite; }
+    .agent-card.working { opacity: 1; box-shadow: var(--shadow); }
+    .agent-card.working .agent-avatar svg { animation: workBounce 0.65s ease-in-out infinite; }
     .agent-card.working::after {
-      content: ''; position: absolute; top: 6px; right: 6px;
+      content: ''; position: absolute; top: 5px; right: 5px;
       width: 7px; height: 7px; border-radius: 50%;
-      background: var(--stamp); animation: pulse 0.9s infinite;
+      background: var(--stamp); animation: pulse 0.85s infinite;
     }
-    .agent-name { font-size: 12.5px; font-weight: 600; line-height: 1.2; }
-    .agent-role { font-size: 10.5px; color: var(--text-muted); line-height: 1.25; margin-top: 2px; }
+    .agent-info { min-width: 0; flex: 1; }
+    .agent-name {
+      font-size: 11.8px; font-weight: 600; line-height: 1.2;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .agent-role {
+      font-size: 10px; color: var(--text-muted); line-height: 1.25; margin-top: 1px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .agent-engine {
+      display: inline-block; font-size: 9.5px; font-weight: 600;
+      padding: 0 5px; border-radius: 4px; margin-top: 2px;
+      background: var(--bg-soft); color: var(--text-muted);
+    }
+    .team-hint {
+      font-size: 11px; color: var(--text-muted); margin-top: 5px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      flex-wrap: wrap;
+    }
 
-    @keyframes gentleBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
-    @keyframes workBounce { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-3px) rotate(-4deg); } }
-    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.75); } }
+    @keyframes gentleBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+    @keyframes workBounce { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-3px) rotate(-5deg); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.3; transform: scale(0.72); } }
 
     /* Chat Area */
     .chat-feed {
       flex: 1; overflow-y: auto; padding: 14px;
       -webkit-overflow-scrolling: touch;
-      display: flex; flex-direction: column; gap: 12px;
+      display: flex; flex-direction: column; gap: 10px;
     }
     .banner {
       background: var(--stamp-soft); border: 1px dashed var(--stamp);
       color: var(--text); padding: 10px 12px; border-radius: 12px;
       font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
+    .round-divider {
+      text-align: center; font-size: 11px; color: var(--text-muted);
+      margin: 4px 0 0; display: flex; align-items: center; gap: 8px;
+    }
+    .round-divider::before, .round-divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
     .empty-studio {
-      text-align: center; padding: 28px 16px; color: var(--text-muted);
-      max-width: 440px; margin: auto;
+      text-align: center; padding: 24px 16px; color: var(--text-muted);
+      max-width: 500px; margin: auto;
     }
     .empty-studio h3 {
       font-family: 'Noto Serif Thai', serif; color: var(--text);
       margin: 8px 0 6px; font-size: 17px;
     }
-    .msg { max-width: 90%; padding: 11px 14px; border-radius: 14px; word-break: break-word; font-size: 14.5px; }
+    .msg { max-width: 92%; padding: 11px 14px; border-radius: 14px; word-break: break-word; font-size: 14.5px; }
     .msg.user { align-self: flex-end; background: var(--accent); color: #F8F6F1; border-bottom-right-radius: 4px; }
     .msg.ai {
       align-self: flex-start; background: var(--bg-elev);
-      border: 1px solid var(--border); border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--role-color, var(--accent));
+      border-bottom-left-radius: 4px;
       box-shadow: var(--shadow); width: 100%; max-width: 100%;
+    }
+    .msg.ai.is-manager {
+      background: var(--stamp-soft);
+      border-color: var(--stamp);
+      border-left: 4px solid var(--stamp);
+    }
+    .msg.ai.is-error {
+      border-left-color: var(--stamp);
     }
     .msg-head {
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
       font-size: 11.5px; color: var(--text-muted); margin-bottom: 6px;
       padding-bottom: 5px; border-bottom: 1px solid var(--border);
     }
+    .msg-author { display: inline-flex; align-items: center; gap: 6px; color: var(--text); font-weight: 600; }
+    .author-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 5px;
+      font-family: 'Noto Serif Thai', serif; font-size: 11px; font-weight: 600;
+      border: 1px solid var(--role-color, var(--accent));
+      color: var(--role-color, var(--accent));
+      background: var(--bg);
+    }
     .msg-body p { margin: 0 0 8px; }
     .msg-body p:last-child { margin-bottom: 0; }
-    .msg-body ul { margin: 4px 0 8px; padding-left: 20px; }
+    .msg-body ul, .msg-body ol { margin: 4px 0 8px; padding-left: 20px; }
     .msg-body li { margin-bottom: 4px; }
     .msg-body h4 { margin: 10px 0 4px; font-family: 'Noto Serif Thai', serif; font-size: 15px; }
     .msg-actions {
-      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;
-      padding-top: 8px; border-top: 1px dashed var(--border);
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px;
+      padding-top: 7px; border-top: 1px dashed var(--border);
     }
     .mini-btn {
       border: 1px solid var(--border); background: var(--bg); color: var(--text);
       border-radius: 8px; padding: 4px 9px; font-size: 11.5px; cursor: pointer; font-family: inherit;
     }
     .mini-btn:active { background: var(--bg-soft); }
+    .mini-btn.primary { border-color: var(--accent); color: var(--accent); font-weight: 500; }
 
     /* Composer */
     .composer-wrap {
@@ -199,8 +277,8 @@
     }
     .pill.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 500; }
 
-    .provider-select {
-      padding: 4px 8px; border-radius: 99px;
+    .mode-select {
+      padding: 4px 9px; border-radius: 99px;
       border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent);
       font-family: inherit; font-size: 11.5px; font-weight: 600; outline: none; cursor: pointer;
     }
@@ -226,6 +304,7 @@
       background: var(--accent); color: #F8F6F1; font-weight: 600;
       font-size: 14px; cursor: pointer; font-family: inherit; flex-shrink: 0;
     }
+    .send-btn.stop { background: var(--stamp); }
     .send-btn:disabled { opacity: 0.45; }
 
     /* Database Panes */
@@ -304,7 +383,7 @@
     .modal-backdrop.open { display: flex; }
     .modal {
       background: var(--bg-elev); color: var(--text);
-      width: 100%; max-width: 540px; max-height: 88dvh;
+      width: 100%; max-width: 560px; max-height: 88dvh;
       border-radius: 18px 18px 0 0; overflow-y: auto;
       padding: 16px 16px calc(18px + var(--safe-bottom));
       box-shadow: var(--shadow);
@@ -324,6 +403,16 @@
     }
     .field textarea { min-height: 92px; resize: vertical; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .seat-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 0; border-bottom: 1px dashed var(--border);
+    }
+    .seat-row:last-child { border-bottom: none; }
+    .seat-row select {
+      width: auto; min-width: 148px; padding: 6px 8px; font-size: 13.5px;
+      border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-family: inherit;
+    }
     .check-row { display: flex; align-items: center; gap: 8px; font-size: 13.5px; margin: 8px 0; cursor: pointer; }
     .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 
@@ -363,29 +452,34 @@
   </header>
 
   <main class="main">
-    <!-- TAB 1: STUDIO -->
+    <!-- TAB 1: WRITERS' ROOM -->
     <section class="tab-pane active" id="pane-studio">
-      <div class="team-strip" id="teamStrip"></div>
+      <div class="team-header">
+        <div class="team-strip" id="teamStrip"></div>
+        <div class="team-hint">
+          <span id="teamHintText"></span>
+          <span id="teamCountText"></span>
+        </div>
+      </div>
+
       <div class="chat-feed" id="chatFeed"></div>
 
       <div class="composer-wrap">
         <div class="context-bar">
           <div class="ctx-left">
-            <button class="pill on" id="btnSmartCtx">⚡ แนบอัตโนมัติ</button>
+            <button class="pill on" id="btnSmartCtx">⚡ แนบไฟล์อัตโนมัติ</button>
             <button class="pill" id="btnPickCtx">📎 การ์ด (<span id="ctxCount">0</span>)</button>
-            <button class="pill" id="btnClearChat">ล้างแชต</button>
+            <button class="pill" id="btnClearChat">ล้างห้องประชุม</button>
           </div>
-          <select class="provider-select" id="providerMode" title="เลือกผู้ให้บริการ AI">
-            <option value="auto">⚡ ออโต้ฟรี (3 เจ้า)</option>
-            <option value="gemini">Gemini ฟรี</option>
-            <option value="openrouter_free">OpenRouter ฟรี</option>
-            <option value="groq">Groq ฟรี</option>
-            <option value="openrouter_pro">OR โปร (ใช้เครดิต)</option>
+          <select class="mode-select" id="roomMode" title="รูปแบบการทำงานของทีม">
+            <option value="fast_room">ประชุมรวม (เร็ว • 1 ครั้ง)</option>
+            <option value="multi_room">ประชุมจริง (แยกคนคุยต่อกัน)</option>
+            <option value="solo">คุยเดี่ยว (1 ต่อ 1)</option>
           </select>
         </div>
         <div class="chips" id="promptChips"></div>
         <div class="input-row">
-          <textarea id="chatInput" rows="1" placeholder="พิมพ์พล็อต ฉาก ปม หรือถามทีมงานได้เลย..."></textarea>
+          <textarea id="chatInput" rows="1" placeholder="โยนพล็อต ฉาก หรือปัญหาเข้ามาให้ทั้งทีมช่วยกันถกได้เลย..."></textarea>
           <button class="send-btn" id="btnSend">ส่ง</button>
         </div>
       </div>
@@ -438,7 +532,7 @@
     <section class="tab-pane" id="pane-notes">
       <div class="premise-box">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <strong style="font-family:'Noto Serif Thai',serif;">แกนเรื่องหลัก (แนบให้ AI ทุกครั้ง)</strong>
+          <strong style="font-family:'Noto Serif Thai',serif;">แกนเรื่องหลัก (แนบให้ทุกฝ่ายอ่าน)</strong>
           <button class="mini-btn" id="btnSavePremise">บันทึกแกนเรื่อง</button>
         </div>
         <textarea id="premiseInput" rows="3" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;font-size:15px;" placeholder="สรุปสั้นๆ 3-4 บรรทัด: ตัวเอกทะลุมิติไปยุคไหน เป้าหมายหลักคืออะไร โทนเรื่องเป็นแบบไหน..."></textarea>
@@ -454,7 +548,7 @@
   </main>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="studio"><span class="nav-kanji">室</span><span>ห้องคุยทีม</span></button>
+    <button class="nav-btn active" data-tab="studio"><span class="nav-kanji">議</span><span>ห้องประชุม</span></button>
     <button class="nav-btn" data-tab="world"><span class="nav-kanji">界</span><span>เซตติ้งโลก</span></button>
     <button class="nav-btn" data-tab="characters"><span class="nav-kanji">人</span><span>ตัวละคร</span></button>
     <button class="nav-btn" data-tab="notes"><span class="nav-kanji">構</span><span>แกน & ปม</span></button>
@@ -469,92 +563,117 @@
 <script>
 const AGENTS = [
   {
+    id: 'manager',
+    name: 'ฝ่ายผู้จัดการ',
+    role: 'หัวโต๊ะ/สรุปมติ',
+    kanji: '総',
+    color: 'var(--c-manager)',
+    defaultProvider: 'gemini',
+    svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 5h6l1 2h3a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h3l1-2z"/><path d="M9 13l2 2 4-4"/></svg>`,
+    chips: ['ประชุมทีมแตกพล็อตฉากนี้', 'ตรวจความสมเหตุสมผลทั้งเรื่อง', 'วางแผนตอนต่อไปพร้อมกัน', 'ช่วยจัดระเบียบไอเดียที่ฟุ้งให้ลงไฟล์'],
+    systemPrompt: `คุณคือ "ฝ่ายผู้จัดการ (Showrunner / Lead Manager)" ประจำห้องประชุมเขียนบทนิยายอิงประวัติศาสตร์-ทะลุมิติ
+หน้าที่หลัก:
+1. ประสานงานระหว่างฝ่ายดูแลโลก, ตัวละคร, ข้อมูล, โครงเรื่อง และ บก.เกลาจังหวะ
+2. ชี้จุดที่ความเห็นของแต่ละฝ่ายขัดแย้งกัน และเสนอทางออกที่ลงตัวที่สุด
+3. สรุปมติที่ประชุมเป็นข้อๆ สั้น กระชับ พร้อมบอกว่า "ควรอัปเดตการ์ดไฟล์ไหนบ้าง (โลก / ตัวละคร / โน้ตปม)" และปิดท้ายด้วย 1 คำถามชัดเจนเพื่อให้ผู้เขียนตัดสินใจก้าวต่อไป`
+  },
+  {
     id: 'world',
     name: 'ฝ่ายดูแลโลก',
-    role: 'จำเซตติ้ง/กฎโลก',
+    role: 'ไฟล์เซตติ้งโลก',
     kanji: '界',
-    svg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg>`,
-    chips: ['เช็กว่าไอเดียนี้ขัดกับเซตติ้งเดิมไหม', 'ช่วยวิเคราะห์ผลกระทบ Butterfly Effect', 'สรุปข้อมูลนี้เป็นการ์ดเซตติ้งโลกสั้นๆ', 'วางระบบยศศักดิ์/การเมืองของยุคนี้'],
-    systemPrompt: `คุณคือ "ฝ่ายดูแลเซตติ้งและโลก (World Keeper)" ประจำห้องเขียนบทนิยายแนวอิงประวัติศาสตร์-ทะลุมิติ
-หน้าที่หลัก:
-1. จดจำและอ้างอิงกฎโลก ยุคสมัย ภูมิศาสตร์ การเมือง ยศศักดิ์ และไทม์ไลน์ประวัติศาสตร์ที่เปลี่ยนไปจากฐานข้อมูลที่แนบมาอย่างเคร่งครัด
-2. หากไอเดียใหม่ขัดแย้งกับเซตติ้งเดิม ให้เตือนผู้เขียนตรงๆ พร้อมเสนอวิธีเกลี่ยให้เนียน
-3. เมื่อผู้เขียนให้ช่วยคิดเซตติ้งใหม่ ให้ตอบกระชับ เป็นโครงสร้างชัดเจน และปิดท้ายด้วย "สรุปสำหรับเก็บลงการ์ดโลก" สั้นๆ
-ตอบภาษาไทยสละสลวย อ่านง่าย ไม่อ้อมค้อม`
+    color: 'var(--c-world)',
+    defaultProvider: 'gemini',
+    svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg>`,
+    chips: ['เช็กว่าไอเดียนี้ขัดกับเซตติ้งเดิมไหม', 'วิเคราะห์ผลกระทบ Butterfly Effect', 'สรุปข้อมูลนี้เป็นการ์ดเซตติ้งโลก'],
+    systemPrompt: `คุณคือ "ฝ่ายดูแลเซตติ้งและโลก (World Keeper)" ประจำไฟล์เซตติ้งโลก
+หน้าที่: คุมกฎโลก ยุคสมัย ภูมิศาสตร์ การเมือง ยศศักดิ์ และไทม์ไลน์ประวัติศาสตร์ที่เปลี่ยนไป เตือนทันทีหากขัดกับการ์ดโลกเดิม และเสนอวิธีเกลี่ยให้เนียน (กระชับ ตรงประเด็น 3-5 บรรทัดเมื่อประชุมรวม)`
   },
   {
     id: 'character',
     name: 'ฝ่ายตัวละคร',
-    role: 'ทะเบียน/ความสัมพันธ์',
+    role: 'ไฟล์ทะเบียนตัวละคร',
     kanji: '人',
-    svg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.2-4 12.8-4 14 0"/><path d="M18 6l2 2-2 2"/></svg>`,
-    chips: ['เช็กนิสัย/ความสัมพันธ์ไม่ให้หลุดคาแร็กเตอร์', 'สรุปตัวละครนี้เป็นประวัติสำหรับเก็บลงทะเบียน', 'ช่วยออกแบบตัวละครสมทบที่น่าจดจำ', 'ทวนว่าตอนนี้ตัวละครหลักใครอยู่ฝ่ายไหนบ้าง'],
-    systemPrompt: `คุณคือ "ฝ่ายทะเบียนตัวละคร (Character Keeper)" สำหรับนิยายยาวที่มีตัวละครจำนวนมาก
-หน้าที่หลัก:
-1. ควบคุมความต่อเนื่องของตัวละคร: นิสัย แรงจูงใจ ฝ่าย/สังกัด ความสัมพันธ์ สถานะล่าสุด และระดับความสามารถ โดยยึดจากทะเบียนตัวละครที่แนบมา
-2. เตือนทันทีหากการกระทำในฉากใหม่ขัดกับปม นิสัย หรือสถานะเดิมของตัวละคร
-3. ช่วยออกแบบตัวละครใหม่ให้มีมิติและเชื่อมโยงกับฝ่ายต่างๆ ได้อย่างสมเหตุสมผล
-4. หากมีการสร้างหรืออัปเดตตัวละคร ให้สรุปสั้นๆ เป็นหัวข้อ: ชื่อ / ฉายา / สังกัด / สถานะ / ความสัมพันธ์ / จุดเด่น เพื่อให้บันทึกลงทะเบียนได้ทันที`
+    color: 'var(--c-character)',
+    defaultProvider: 'groq',
+    svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.2-4 12.8-4 14 0"/><path d="M18 6l2 2-2 2"/></svg>`,
+    chips: ['เช็กนิสัยไม่ให้หลุดคาแร็กเตอร์', 'ทวนความสัมพันธ์และฝ่ายตัวละคร', 'สรุปตัวละครนี้ไว้ลงทะเบียน'],
+    systemPrompt: `คุณคือ "ฝ่ายทะเบียนตัวละคร (Character Keeper)" ประจำไฟล์ตัวละคร
+หน้าที่: คุมนิสัย แรงจูงใจ ฝ่าย/สังกัด สถานะล่าสุด และความสัมพันธ์ของตัวละครจำนวนมาก เตือนถ้าพฤติกรรมใหม่ขัดกับปมหรือสถานะเดิม และเสนอวิธีเชื่อมกับตัวละครที่มีอยู่แล้ว (กระชับ ตรงประเด็น)`
   },
   {
     id: 'research',
     name: 'ฝ่ายข้อมูล',
-    role: 'ประวัติศาสตร์/ยุคสมัย',
+    role: 'ประวัติศาสตร์/ยุค',
     kanji: '史',
-    svg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H7a2 2 0 0 1-2-2V4z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>`,
-    chips: ['สรุปสภาพสังคม/ค่าเงิน/อาหารในยุคนี้', 'ข้อผิดพลาดทางประวัติศาสตร์ที่นิยายมักพลาด', 'วิธีเดินทางและสื่อสารในยุคนั้น', 'ความรู้ยุคใหม่ที่คนทะลุมิติเอาไปประยุกต์ได้จริง'],
+    color: 'var(--c-research)',
+    defaultProvider: 'openrouter_free',
+    svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H7a2 2 0 0 1-2-2V4z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>`,
+    chips: ['สภาพสังคม/ค่าเงิน/อาหารยุคนี้', 'ข้อผิดพลาดทางประวัติศาสตร์ที่มักพลาด', 'ความรู้ยุคใหม่ที่เอาไปใช้ในอดีตได้'],
     systemPrompt: `คุณคือ "ฝ่ายค้นคว้าข้อมูลประวัติศาสตร์ (Historical Researcher)"
-หน้าที่หลัก:
-1. ให้ข้อมูลยุคสมัย วัฒนธรรม การแต่งกาย อาหาร อาวุธ กฎหมาย เศรษฐกิจ และเทคโนโลยีในอดีตอย่างกระชับและนำไปเขียนฉากได้จริง
-2. แยกแยะชัดเจนระหว่าง "ข้อเท็จจริงทางประวัติศาสตร์ที่ยืนยันได้" กับ "จุดที่นักเขียนสามารถดัดแปลงเพื่อความสนุกได้"
-3. หากรายละเอียดเฉพาะทางใดมีความเสี่ยงคลาดเคลื่อนหรือควรตรวจแหล่งอ้างอิงเพิ่ม ให้บอกผู้เขียนตรงๆ ห้ามแต่งปี พ.ศ./ค.ศ. หรือเหตุการณ์จริงมั่ว`
+หน้าที่: ให้ข้อมูลยุคสมัย วัฒนธรรม เศรษฐกิจ กฎหมาย เทคโนโลยีในอดีต แยกชัดระหว่างข้อเท็จจริงที่ยืนยันได้กับจุดที่ดัดแปลงเพื่อความสนุก ห้ามแต่งปี ค.ศ./พ.ศ. หรือเหตุการณ์จริงมั่ว (กระชับ ตรงประเด็น)`
   },
   {
     id: 'plot',
     name: 'ฝ่ายโครงเรื่อง',
-    role: 'แตกปม/จังหวะพีค',
+    role: 'ไฟล์แกน & ปม',
     kanji: '構',
-    svg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4" width="6" height="5" rx="1"/><rect x="15" y="4" width="6" height="5" rx="1"/><rect x="9" y="15" width="6" height="5" rx="1"/><path d="M6 9v3h12V9M12 12v3"/></svg>`,
-    chips: ['ช่วยแตกทางเลือกปมนี้ 3 แบบ', 'วางโครงตอนย่อยสำหรับฉากนี้', 'หาจุดหักมุมที่ยังสมเหตุสมผล', 'เช็กว่าปมนี้ทิ้งปลายเปิดให้ภาคต่อไปยังไงได้บ้าง'],
-    systemPrompt: `คุณคือ "ฝ่ายโครงเรื่องและปม (Plot Architect)" สำหรับนิยายยาว
-หน้าที่หลัก:
-1. ช่วยคลายปมที่ผู้เขียนคิดตัน โดยเสนอทางเลือก 3 แนวทางที่ต่างอารมณ์กัน พร้อมข้อดี-ผลกระทบต่อเรื่องระยะยาว
-2. วางจังหวะเปิดตอน จุดปะทะ และจุดค้างท้ายตอน (Cliffhanger) ที่ชวนให้นักอ่านกดตอนต่อไป
-3. เชื่อมโยงปมใหม่เข้ากับตัวละครและเซตติ้งที่มีอยู่แล้วโดยไม่เพิ่มตัวละครฟุ่มเฟือย`
+    color: 'var(--c-plot)',
+    defaultProvider: 'openrouter_free',
+    svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4" width="6" height="5" rx="1"/><rect x="15" y="4" width="6" height="5" rx="1"/><rect x="9" y="15" width="6" height="5" rx="1"/><path d="M6 9v3h12V9M12 12v3"/></svg>`,
+    chips: ['ช่วยแตกทางเลือกปม 3 แบบ', 'วางจุดหักมุมที่ยังสมเหตุสมผล', 'วางจังหวะค้างท้ายตอน (Cliffhanger)'],
+    systemPrompt: `คุณคือ "ฝ่ายโครงเรื่องและปม (Plot Architect)" ประจำไฟล์แกนและปม
+หน้าที่: แตกทางเลือกพล็อต วางจังหวะพีค จุดหักมุม และจุดค้างท้ายตอน เชื่อมโยงปมใหม่เข้ากับโลกและตัวละครที่มีอยู่แล้วโดยไม่เพิ่มตัวละครฟุ่มเฟือย (กระชับ ตรงประเด็น)`
   },
   {
     id: 'editor',
     name: 'บก.เกลาจังหวะ',
     role: 'ตรวจจังหวะ/อารมณ์',
     kanji: '文',
-    svg: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M17 3l4 4L8 20H4v-4L17 3z"/><path d="M14 6l4 4"/></svg>`,
-    chips: ['เช็กจังหวะเล่าเรื่องและน้ำหนักอารมณ์', 'ชี้จุดคำซ้ำหรือประโยคที่สะดุด', 'เสนอ 3 ตัวเลือกประโยคเปิด/ปิดตอน', 'คอมเมนต์ในมุมนักอ่านจ่ายเหรียญ'],
+    color: 'var(--c-editor)',
+    defaultProvider: 'gemini',
+    svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M17 3l4 4L8 20H4v-4L17 3z"/><path d="M14 6l4 4"/></svg>`,
+    chips: ['เช็กจังหวะและน้ำหนักอารมณ์', 'คอมเมนต์ในมุมนักอ่านจ่ายเหรียญ', 'เสนอประโยคเปิด/ปิดตอน 3 แบบ'],
     systemPrompt: `คุณคือ "บรรณาธิการเกลาจังหวะ (Style & Pacing Editor)"
-กติกาเหล็ก:
-1. ห้ามเขียนทับหรือเปลี่ยนสำนวนเอกลักษณ์ของผู้เขียนทั้งหมด ให้ทำหน้าที่ชี้จุดที่จังหวะเร่งไป/ยืดไป อารมณ์ยังไม่สุด หรือคำซ้ำ
-2. แนะนำวิธีปรับเฉพาะจุด พร้อมยกตัวอย่างทางเลือกสั้นๆ 2-3 แบบให้ผู้เขียนเลือกเกลาด้วยตัวเอง
-3. ให้ฟีดแบ็กอย่างสุภาพ ตรงประเด็น และช่วยดึงเสน่ห์การใช้คำของผู้เขียนให้เด่นขึ้น`
+กติกา: ห้ามเขียนทับสำนวนเอกลักษณ์ของผู้เขียน ให้ชี้จุดเร่ง/ยืด อารมณ์ น้ำหนักคำ หรือคำซ้ำ และแนะนำทางเลือกสั้นๆ ให้นักเขียนตัดสินใจเกลาเอง (กระชับ ตรงประเด็น)`
   }
 ];
+
+const PROVIDER_LABELS = {
+  auto: 'ออโต้',
+  gemini: 'Gemini',
+  openrouter_free: 'OR ฟรี',
+  groq: 'Groq',
+  openrouter_pro: 'OR โปร'
+};
 
 const DEFAULT_CONFIG = {
   novelTitle: 'ห้องเขียนบทนิยาย',
   novelPremise: '',
-  geminiModel: 'gemini-2.5-flash',
+  geminiModel: 'gemini-4-hydrogen',
   openrouterFreeModel: 'openrouter/free',
-  groqModel: 'llama-3.3-70b-versatile',
-  openrouterProModel: 'anthropic/claude-sonnet-4.6'
+  groqModel: 'openai/gpt-oss-120b',
+  openrouterProModel: 'anthropic/claude-sonnet-4.6',
+  seat_manager: 'gemini',
+  seat_world: 'gemini',
+  seat_character: 'groq',
+  seat_research: 'openrouter_free',
+  seat_plot: 'openrouter_free',
+  seat_editor: 'gemini'
 };
 
 const STATE = {
   url: localStorage.getItem('ns_url') || '',
   pin: localStorage.getItem('ns_pin') || '',
   theme: localStorage.getItem('ns_theme') || 'light',
+  roomMode: localStorage.getItem('ns_rmode') || 'fast_room',
+  attending: new Set(loadSavedAttending()),
+  activeSoloAgent: 'manager',
+  workingAgentId: null,
+  abortMeeting: false,
   connected: false,
   busy: false,
   activeTab: 'studio',
-  activeAgent: 'world',
-  providerMode: localStorage.getItem('ns_pmode') || 'auto',
   providers: { gemini: false, openrouter: false, groq: false },
   smartContext: true,
   manualWorldIds: new Set(),
@@ -565,6 +684,14 @@ const STATE = {
   notes: [],
   messages: []
 };
+
+function loadSavedAttending() {
+  try {
+    const arr = JSON.parse(localStorage.getItem('ns_attend') || 'null');
+    if (Array.isArray(arr) && arr.length) return ['manager', ...arr.filter(id => id !== 'manager')];
+  } catch (e) {}
+  return AGENTS.map(a => a.id);
+}
 
 const $ = id => document.getElementById(id);
 function uid(prefix) { return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
@@ -577,6 +704,18 @@ function toast(msg) {
   el.classList.add('show');
   clearTimeout(toast._t);
   toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+function getAgent(id) { return AGENTS.find(a => a.id === id) || AGENTS[0]; }
+function getSeatProvider(id) {
+  return STATE.config['seat_' + id] || getAgent(id).defaultProvider || 'auto';
+}
+function getModelsPayload() {
+  return {
+    gemini: STATE.config.geminiModel || DEFAULT_CONFIG.geminiModel,
+    openrouterFree: STATE.config.openrouterFreeModel || DEFAULT_CONFIG.openrouterFreeModel,
+    groq: STATE.config.groqModel || DEFAULT_CONFIG.groqModel,
+    openrouterPro: STATE.config.openrouterProModel || DEFAULT_CONFIG.openrouterProModel
+  };
 }
 function formatMd(text) {
   let s = esc(text);
@@ -642,6 +781,31 @@ async function apiCall(payload) {
   return data;
 }
 
+async function callAgentWithFailover(agent, apiMessages, preferredProvider) {
+  const mode = preferredProvider || 'auto';
+  try {
+    return await apiCall({
+      action: 'chat',
+      agentId: agent.id,
+      providerMode: mode,
+      models: getModelsPayload(),
+      messages: apiMessages
+    });
+  } catch (err) {
+    if (mode !== 'auto' && mode !== 'openrouter_pro') {
+      const retry = await apiCall({
+        action: 'chat',
+        agentId: agent.id,
+        providerMode: 'auto',
+        models: getModelsPayload(),
+        messages: apiMessages
+      });
+      return { ...retry, fallbackUsed: true };
+    }
+    throw err;
+  }
+}
+
 async function syncFromSheet() {
   if (!STATE.url || !STATE.pin) {
     STATE.connected = false;
@@ -669,13 +833,14 @@ async function syncFromSheet() {
   }
 }
 
-/* ---------- Smart Context Engine ---------- */
+/* ---------- Smart Per-File Context Engine ---------- */
 function getMatchedContext(promptText) {
   const lastUser = [...STATE.messages].reverse().find(m => m.role === 'user');
   const haystack = ((promptText || '') + ' ' + (lastUser ? lastUser.text : '')).toLowerCase();
 
   const worldMap = new Map();
   const charMap = new Map();
+  const noteList = [];
 
   STATE.world.forEach(w => {
     if (w.pinned || STATE.manualWorldIds.has(w.id)) worldMap.set(w.id, w);
@@ -693,28 +858,85 @@ function getMatchedContext(promptText) {
     }
   });
 
-  return { world: Array.from(worldMap.values()), characters: Array.from(charMap.values()) };
+  STATE.notes.forEach(n => {
+    if (!haystack.trim() || (n.title + ' ' + n.category).toLowerCase().includes(haystack.slice(0, 20))) {
+      noteList.push(n);
+    }
+  });
+  const selectedNotes = (noteList.length ? noteList : STATE.notes).slice(0, 5);
+
+  return {
+    world: Array.from(worldMap.values()),
+    characters: Array.from(charMap.values()),
+    notes: selectedNotes
+  };
 }
 
-function buildContextBlock(promptText) {
-  const { world, characters } = getMatchedContext(promptText);
+function buildRoleContext(roleId, promptText) {
+  const ctx = getMatchedContext(promptText);
   const parts = [];
   if (STATE.config.novelTitle) parts.push(`ชื่อเรื่อง: ${STATE.config.novelTitle}`);
-  if (STATE.config.novelPremise) parts.push(`แกนเรื่องหลัก:\n${STATE.config.novelPremise}`);
+  if (STATE.config.novelPremise) parts.push(`แกนเรื่องหลัก: ${STATE.config.novelPremise}`);
 
-  if (world.length) {
-    parts.push('=== ข้อมูลเซตติ้งโลกที่เกี่ยวข้อง ===\n' + world.map(w =>
-      `[${w.category || 'โลก'}${w.era ? ' | ' + w.era : ''}] ${w.title}: ${w.content}`
-    ).join('\n'));
+  const fmtW = arr => arr.map(w => `[${w.category || 'โลก'}${w.era ? ' | ' + w.era : ''}] ${w.title}: ${w.content}`).join('\n');
+  const fmtC = arr => arr.map(c =>
+    `- ${c.name}${c.alias ? ' (' + c.alias + ')' : ''} | ฝ่าย: ${c.faction || '-'} | บทบาท: ${c.role || '-'} | สถานะ: ${c.status || '-'}` +
+    (c.relations ? ` | ความสัมพันธ์: ${c.relations}` : '') +
+    (c.details ? ` | รายละเอียด: ${c.details}` : '')
+  ).join('\n');
+  const fmtN = arr => arr.map(n => `[${n.category || 'โน้ต'}] ${n.title}: ${n.content.slice(0, 260)}`).join('\n');
+
+  if (roleId === 'world') {
+    if (ctx.world.length) parts.push('=== ไฟล์เซตติ้งโลก ===\n' + fmtW(ctx.world));
+  } else if (roleId === 'character') {
+    if (ctx.characters.length) parts.push('=== ไฟล์ทะเบียนตัวละคร ===\n' + fmtC(ctx.characters));
+  } else if (roleId === 'research') {
+    const eras = [...new Set(ctx.world.map(w => w.era).filter(Boolean))];
+    if (eras.length) parts.push('ช่วงยุคสมัยในเรื่อง: ' + eras.join(', '));
+  } else if (roleId === 'plot') {
+    if (ctx.notes.length) parts.push('=== ไฟล์ปมและโครงตอน ===\n' + fmtN(ctx.notes));
+    if (ctx.world.length) parts.push('หัวข้อโลกที่เกี่ยวข้อง: ' + ctx.world.map(w => w.title).join(', '));
+    if (ctx.characters.length) parts.push('ตัวละครที่เกี่ยวข้อง: ' + ctx.characters.map(c => c.name).join(', '));
+  } else if (roleId === 'editor') {
+    if (ctx.characters.length) parts.push('ตัวละครในฉาก: ' + ctx.characters.map(c => `${c.name}(${c.role || '-'})`).join(', '));
+  } else {
+    // manager หรือ fast_room
+    if (ctx.world.length) parts.push('=== ไฟล์เซตติ้งโลกที่เกี่ยวข้อง ===\n' + fmtW(ctx.world));
+    if (ctx.characters.length) parts.push('=== ไฟล์ทะเบียนตัวละครที่เกี่ยวข้อง ===\n' + fmtC(ctx.characters));
+    if (ctx.notes.length) parts.push('=== ไฟล์ปมและโครงตอนล่าสุด ===\n' + fmtN(ctx.notes));
+    const idxW = STATE.world.slice(0, 20).map(w => w.title).join(', ');
+    const idxC = STATE.characters.slice(0, 25).map(c => c.name).join(', ');
+    if (idxW) parts.push(`สารบัญการ์ดโลกที่มี (${STATE.world.length}): ${idxW}`);
+    if (idxC) parts.push(`สารบัญตัวละครที่มี (${STATE.characters.length}): ${idxC}`);
   }
-  if (characters.length) {
-    parts.push('=== ทะเบียนตัวละครที่เกี่ยวข้อง ===\n' + characters.map(c =>
-      `- ${c.name}${c.alias ? ' (' + c.alias + ')' : ''} | ฝ่าย: ${c.faction || '-'} | บทบาท: ${c.role || '-'} | สถานะ: ${c.status || '-'}` +
-      (c.relations ? ` | ความสัมพันธ์: ${c.relations}` : '') +
-      (c.details ? ` | รายละเอียด: ${c.details}` : '')
-    ).join('\n'));
+
+  return {
+    text: parts.join('\n\n'),
+    badge: `โลก ${ctx.world.length} • ตัวละคร ${ctx.characters.length}`
+  };
+}
+
+function buildRecentHistory(maxUserTurns = 3) {
+  const turns = [];
+  let cur = null;
+  for (const m of STATE.messages) {
+    if (m.role === 'user') {
+      if (cur) turns.push(cur);
+      cur = { user: m.text, replies: [] };
+    } else if (m.role === 'assistant' && cur && !m.isError) {
+      const snippet = m.text.length > 420 ? m.text.slice(0, 420) + '...' : m.text;
+      cur.replies.push(`[${m.agentName}]: ${snippet}`);
+    }
   }
-  return { text: parts.join('\n\n'), worldCount: world.length, charCount: characters.length };
+  if (cur) turns.push(cur);
+  const out = [];
+  for (const t of turns.slice(-maxUserTurns)) {
+    if (t.replies.length) {
+      out.push({ role: 'user', content: t.user });
+      out.push({ role: 'assistant', content: t.replies.join('\n\n') });
+    }
+  }
+  return out;
 }
 
 function updateContextPill() {
@@ -726,18 +948,39 @@ function updateContextPill() {
 
 /* ---------- Rendering ---------- */
 function renderTeam() {
-  $('teamStrip').innerHTML = AGENTS.map(a => `
-    <div class="agent-card ${STATE.activeAgent === a.id ? 'active' : ''} ${STATE.busy && STATE.activeAgent === a.id ? 'working' : ''}" data-agent="${a.id}">
-      <div class="agent-avatar">${a.svg}</div>
-      <div>
-        <div class="agent-name">${a.name}</div>
-        <div class="agent-role">${STATE.busy && STATE.activeAgent === a.id ? 'กำลังคิด...' : a.role}</div>
-      </div>
-    </div>
-  `).join('');
+  const isSolo = STATE.roomMode === 'solo';
+  $('teamStrip').innerHTML = AGENTS.map(a => {
+    const attending = STATE.attending.has(a.id);
+    const active = isSolo && STATE.activeSoloAgent === a.id;
+    const working = STATE.workingAgentId === a.id;
+    const prov = PROVIDER_LABELS[getSeatProvider(a.id)] || 'ออโต้';
+    const statusText = working
+      ? (STATE.roomMode === 'fast_room' ? 'กำลังประชุม...' : 'กำลังตอบ...')
+      : (!isSolo && !attending ? 'พักการประชุม' : a.role);
 
-  const cur = AGENTS.find(a => a.id === STATE.activeAgent) || AGENTS[0];
-  $('promptChips').innerHTML = cur.chips.map(c => `<button class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
+    return `
+      <div class="agent-card ${!isSolo && attending ? 'attending' : ''} ${active ? 'active' : ''} ${working ? 'working' : ''}" data-agent="${a.id}" style="--role-color:${a.color}">
+        <div class="agent-avatar">${a.svg}</div>
+        <div class="agent-info">
+          <div class="agent-name">${a.id === 'manager' && !isSolo ? '★ ' : ''}${a.name}</div>
+          <div class="agent-role">${statusText}</div>
+          <span class="agent-engine">${prov}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  if (isSolo) {
+    const cur = getAgent(STATE.activeSoloAgent);
+    $('teamHintText').textContent = `โหมดคุยเดี่ยว: แตะการ์ดเพื่อเลือกคนคุย 1 ต่อ 1`;
+    $('teamCountText').textContent = `กำลังคุยกับ ${cur.name}`;
+    $('promptChips').innerHTML = cur.chips.map(c => `<button class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
+  } else {
+    const attendList = AGENTS.filter(a => STATE.attending.has(a.id));
+    $('teamHintText').textContent = `แตะการ์ดเพื่อเชิญ/พักคนเข้าประชุม (ฝ่ายผู้จัดการอยู่หัวโต๊ะทุกครั้ง)`;
+    $('teamCountText').textContent = `เข้าประชุม ${attendList.length}/${AGENTS.length} คน`;
+    $('promptChips').innerHTML = AGENTS[0].chips.map(c => `<button class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
+  }
 }
 
 function renderChat() {
@@ -751,29 +994,39 @@ function renderChat() {
   }
 
   if (STATE.messages.length === 0) {
-    const cur = AGENTS.find(a => a.id === STATE.activeAgent);
     html += `<div class="empty-studio">
-      <div class="hanko" style="margin:0 auto 10px;width:42px;height:42px;font-size:20px;">${cur.kanji}</div>
-      <h3>${cur.name} พร้อมทำงานแล้วครับ</h3>
-      <p style="font-size:13.5px;">พิมพ์พล็อตที่ค้างในหัวมา 3–5 บรรทัด หรือเลือกปุ่มคำสั่งด่วนด้านล่างได้เลย โหมด <b>ออโต้ฟรี</b> จะกระจายงานและสลับเจ้าสำรองให้เองหากเจ้าหลักติดคิว</p>
+      <div class="hanko" style="margin:0 auto 10px;width:44px;height:44px;font-size:21px;">議</div>
+      <h3>ห้องประชุมเขียนบทเปิดแล้วครับ</h3>
+      <p style="font-size:13.5px;">พิมพ์พล็อต ปม หรือฉากที่คิดค้างไว้เพียงข้อความเดียว ฝ่ายที่เลือกจะช่วยกันถกตามไฟล์ที่ตัวเองดูแล แล้ว <b>ฝ่ายผู้จัดการ</b> จะสรุปมติและบอกก้าวถัดไปให้จบในหน้าเดียว</p>
     </div>`;
   } else {
     html += STATE.messages.map((m, idx) => {
+      if (m.role === 'divider') {
+        return `<div class="round-divider">${esc(m.text)}</div>`;
+      }
       if (m.role === 'user') {
         return `<div class="msg user">${esc(m.text).replace(/\n/g, '<br>')}</div>`;
       }
-      return `<div class="msg ai">
+      const ag = getAgent(m.agentId || 'manager');
+      const isMgr = ag.id === 'manager' && !m.isError;
+      const saveWorldBtn = `<button class="mini-btn ${ag.id === 'world' ? 'primary' : ''}" data-act="toWorld" data-idx="${idx}">+ เข้าไฟล์โลก</button>`;
+      const saveCharBtn = `<button class="mini-btn ${ag.id === 'character' ? 'primary' : ''}" data-act="toChar" data-idx="${idx}">+ เข้าตัวละคร</button>`;
+      const saveNoteBtn = `<button class="mini-btn ${ag.id === 'plot' || ag.id === 'manager' || ag.id === 'research' ? 'primary' : ''}" data-act="toNote" data-idx="${idx}">+ เข้าแกน/ปม</button>`;
+
+      return `<div class="msg ai ${isMgr ? 'is-manager' : ''} ${m.isError ? 'is-error' : ''}" style="--role-color:${ag.color}">
         <div class="msg-head">
-          <span><b>${esc(m.agentName)}</b> ${m.ctxInfo ? '• ' + esc(m.ctxInfo) : ''}</span>
-          <span>${esc(m.providerUsed || '')}${m.fallbackUsed ? ' (สลับสำรอง)' : ''}</span>
+          <span class="msg-author">
+            <span class="author-badge">${ag.kanji}</span>
+            ${esc(m.agentName || ag.name)}
+            ${m.ctxInfo ? `<span style="font-weight:400;color:var(--text-muted)">• ${esc(m.ctxInfo)}</span>` : ''}
+          </span>
+          <span>${esc(m.providerUsed || '')}${m.fallbackUsed ? ' (สำรอง)' : ''}</span>
         </div>
         <div class="msg-body">${formatMd(m.text)}</div>
-        <div class="msg-actions">
+        ${m.isError ? '' : `<div class="msg-actions">
           <button class="mini-btn" data-act="copy" data-idx="${idx}">คัดลอก</button>
-          <button class="mini-btn" data-act="toWorld" data-idx="${idx}">+ เก็บเข้าโลก</button>
-          <button class="mini-btn" data-act="toChar" data-idx="${idx}">+ เก็บตัวละคร</button>
-          <button class="mini-btn" data-act="toNote" data-idx="${idx}">+ เก็บโน้ตปม</button>
-        </div>
+          ${saveWorldBtn}${saveCharBtn}${saveNoteBtn}
+        </div>`}
       </div>`;
     }).join('');
   }
@@ -790,7 +1043,7 @@ function renderWorld() {
     .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
   if (!list.length) {
-    $('worldList').innerHTML = `<div class="empty-studio" style="grid-column:1/-1;"><h3>ยังไม่มีการ์ดเซตติ้งโลก</h3><p>กด <b>+ เพิ่มเซตติ้ง</b> เพื่อเก็บกฎการทะลุมิติ ยุคสมัย ยศศักดิ์ หรือแผนที่ไว้ให้ทีม AI จำได้ตลอดเรื่อง</p></div>`;
+    $('worldList').innerHTML = `<div class="empty-studio" style="grid-column:1/-1;"><h3>ยังไม่มีการ์ดเซตติ้งโลก</h3><p>กด <b>+ เพิ่มเซตติ้ง</b> เพื่อให้ <b>ฝ่ายดูแลโลก</b> คอยจำกฎการทะลุมิติ ยุคสมัย ยศศักดิ์ และแผนที่</p></div>`;
     return;
   }
   $('worldList').innerHTML = list.map(w => `
@@ -818,7 +1071,7 @@ function renderCharacters() {
     .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
   if (!list.length) {
-    $('charList').innerHTML = `<div class="empty-studio" style="grid-column:1/-1;"><h3>ยังไม่มีทะเบียนตัวละคร</h3><p>กด <b>+ เพิ่มตัวละคร</b> เพื่อบันทึกชื่อ ฝ่าย สถานะ และความสัมพันธ์ รองรับนิยายยาวที่มีตัวละครหลักร้อยคน</p></div>`;
+    $('charList').innerHTML = `<div class="empty-studio" style="grid-column:1/-1;"><h3>ยังไม่มีทะเบียนตัวละคร</h3><p>กด <b>+ เพิ่มตัวละคร</b> เพื่อให้ <b>ฝ่ายตัวละคร</b> คอยจำชื่อ ฝ่าย สถานะ และความสัมพันธ์</p></div>`;
     return;
   }
   $('charList').innerHTML = list.map(c => `
@@ -843,7 +1096,7 @@ function renderNotes() {
   const q = ($('searchNote').value || '').trim().toLowerCase();
   const list = STATE.notes.filter(n => !q || (n.title + ' ' + n.category + ' ' + n.content).toLowerCase().includes(q));
   if (!list.length) {
-    $('noteList').innerHTML = `<div class="empty-studio" style="grid-column:1/-1;"><h3>ยังไม่มีบันทึกปมหรือโครงตอน</h3><p>จดปมที่คิดออก หรือกดปุ่ม <b>+ เก็บโน้ตปม</b> จากคำตอบของทีม AI มาเก็บไว้ที่นี่ได้เลย</p></div>`;
+    $('noteList').innerHTML = `<div class="empty-studio" style="grid-column:1/-1;"><h3>ยังไม่มีบันทึกปมหรือโครงตอน</h3><p>จดปมที่คิดออก หรือกดปุ่ม <b>+ เข้าแกน/ปม</b> จากข้อสรุปของ <b>ฝ่ายโครงเรื่อง/ผู้จัดการ</b> มาเก็บไว้ที่นี่</p></div>`;
     return;
   }
   $('noteList').innerHTML = list.map(n => `
@@ -860,7 +1113,7 @@ function renderNotes() {
 
 function renderAll() {
   $('headerNovelTitle').textContent = STATE.config.novelTitle || 'ห้องเขียนบทนิยาย';
-  $('providerMode').value = STATE.providerMode;
+  $('roomMode').value = STATE.roomMode;
   renderTeam();
   renderChat();
   renderWorld();
@@ -869,65 +1122,248 @@ function renderAll() {
   updateContextPill();
 }
 
-/* ---------- Chat Action ---------- */
-async function sendChat() {
-  const input = $('chatInput');
-  const text = input.value.trim();
-  if (!text || STATE.busy) return;
+/* ---------- Meeting Engine ---------- */
+function parseRoomReply(raw) {
+  const regex = /\[\[?ROLE:\s*(manager|world|character|research|plot|editor)\s*\]\]?/gi;
+  const matches = [...String(raw || '').matchAll(regex)];
+  if (matches.length === 0) return [{ agentId: 'manager', text: String(raw || '').trim() }];
 
-  const agent = AGENTS.find(a => a.id === STATE.activeAgent) || AGENTS[0];
-  const ctx = buildContextBlock(text);
-  const systemFull = agent.systemPrompt + (ctx.text ? `\n\n--- ฐานข้อมูลเรื่องของผู้เขียน ---\n${ctx.text}` : '');
+  const out = [];
+  for (let i = 0; i < matches.length; i++) {
+    const m = matches[i];
+    const agentId = m[1].toLowerCase();
+    const start = m.index + m[0].length;
+    const end = (i + 1 < matches.length) ? matches[i + 1].index : raw.length;
+    const body = raw.slice(start, end)
+      .replace(/^\*{1,2}\s*/, '')
+      .replace(/\s*\*{1,2}$/, '')
+      .replace(/\s*---+\s*$/, '')
+      .trim();
+    if (body) out.push({ agentId, text: body });
+  }
+  return out.length ? out : [{ agentId: 'manager', text: String(raw || '').trim() }];
+}
 
-  const recent = STATE.messages.slice(-6).map(m => ({
-    role: m.role === 'user' ? 'user' : 'assistant',
-    content: m.text
-  }));
-  const apiMessages = [
-    { role: 'system', content: systemFull },
-    ...recent,
-    { role: 'user', content: text }
-  ];
+function setSendBtnState(mode) {
+  const btn = $('btnSend');
+  if (mode === 'stop') {
+    btn.disabled = false;
+    btn.classList.add('stop');
+    btn.textContent = 'หยุด';
+  } else if (mode === 'busy') {
+    btn.disabled = true;
+    btn.classList.remove('stop');
+    btn.textContent = '...';
+  } else {
+    btn.disabled = false;
+    btn.classList.remove('stop');
+    btn.textContent = 'ส่ง';
+  }
+}
 
-  STATE.messages.push({ role: 'user', text });
-  input.value = '';
-  input.style.height = 'auto';
-  STATE.busy = true;
-  $('btnSend').disabled = true;
+async function runFastRoom(text, recent) {
+  const attendees = AGENTS.filter(a => STATE.attending.has(a.id) && a.id !== 'manager');
+  const ctx = buildRoleContext('manager', text);
+  const manager = getAgent('manager');
+  STATE.workingAgentId = 'manager';
   renderTeam();
+
+  const roleGuide = attendees.map(a => `- [[ROLE:${a.id}]] = ${a.name} (${a.role})`).join('\n');
+  const sysPrompt = `คุณกำลังจำลอง "ห้องประชุมทีมเขียนบทนิยายอิงประวัติศาสตร์-ทะลุมิติ" ที่มีผู้เชี่ยวชาญแต่ละฝ่ายทำงานร่วมกันในข้อความเดียว
+ให้ตอบแยกตามบทบาท โดยขึ้นต้นแต่ละส่วนด้วยแท็กรูปแบบนี้เป๊ะๆ (ไม่ต้องใส่เครื่องหมายอื่นครอบแท็ก):
+${roleGuide}
+- [[ROLE:manager]] = ฝ่ายผู้จัดการ (หัวโต๊ะ สรุปมติของทีม ชี้จุดขัดแย้งระหว่างฝ่าย ระบุไฟล์ที่ควรอัปเดต และถามผู้เขียน 1 ข้อเพื่อให้ตัดสินใจต่อ)
+
+กติกาสำคัญ:
+- แต่ละฝ่ายย่อยตอบกระชับ ตรงจุดตามหน้าที่ของไฟล์ตัวเอง (ประมาณ 2-5 บรรทัดต่อฝ่าย) และต่อยอดหรือแย้งกันได้เหมือนทีมคนจริงนั่งคุยกัน
+- ฝ่ายผู้จัดการต้องอ้างอิงความเห็นของแต่ละฝ่ายข้างบน แล้วสรุปเป็นคำแนะนำที่ใช้ลงมือเขียนได้จริง
+- ห้ามเขียนทับสำนวนเอกลักษณ์ของผู้เขียนทั้งหมด
+- ตอบภาษาไทยสละสลวย อ่านง่าย` + (ctx.text ? `\n\n--- ข้อมูลจากไฟล์ฐานข้อมูลของนิยาย ---\n${ctx.text}` : '');
+
+  STATE.messages.push({ role: 'divider', text: `ประชุมรวม • ${attendees.length + 1} ฝ่าย (ใช้ 1 คำขอ)` });
   renderChat();
 
-  try {
-    const res = await apiCall({
-      action: 'chat',
-      agentId: agent.id,
-      providerMode: STATE.providerMode,
-      models: {
-        gemini: STATE.config.geminiModel || DEFAULT_CONFIG.geminiModel,
-        openrouterFree: STATE.config.openrouterFreeModel || DEFAULT_CONFIG.openrouterFreeModel,
-        groq: STATE.config.groqModel || DEFAULT_CONFIG.groqModel,
-        openrouterPro: STATE.config.openrouterProModel || DEFAULT_CONFIG.openrouterProModel
-      },
-      messages: apiMessages
-    });
+  const res = await callAgentWithFailover(
+    manager,
+    [{ role: 'system', content: sysPrompt }, ...recent, { role: 'user', content: text }],
+    getSeatProvider('manager')
+  );
+
+  const sections = parseRoomReply(res.reply || '');
+  sections.forEach(sec => {
+    const ag = getAgent(sec.agentId);
     STATE.messages.push({
       role: 'assistant',
-      agentName: agent.name,
-      text: res.reply || '(ไม่ได้รับข้อความตอบกลับ)',
-      providerUsed: res.providerUsed || STATE.providerMode,
+      agentId: ag.id,
+      agentName: ag.name,
+      text: sec.text,
+      providerUsed: res.providerUsed || 'AI',
       fallbackUsed: !!res.fallbackUsed,
-      ctxInfo: `แนบโลก ${ctx.worldCount} • ตัวละคร ${ctx.charCount}`
+      ctxInfo: ag.id === 'manager' ? ctx.badge : ''
+    });
+  });
+}
+
+async function runMultiRoom(text, recent) {
+  const specialists = AGENTS.filter(a => STATE.attending.has(a.id) && a.id !== 'manager');
+  const manager = getAgent('manager');
+  const total = specialists.length + 1;
+
+  STATE.messages.push({ role: 'divider', text: `ประชุมจริงแบบแยกคน • ${total} ฝ่ายคุยต่อกัน` });
+  renderChat();
+
+  const transcript = [];
+
+  for (const ag of specialists) {
+    if (STATE.abortMeeting) {
+      STATE.messages.push({ role: 'divider', text: 'หยุดการประชุมกลางคันโดยผู้เขียน' });
+      return;
+    }
+    STATE.workingAgentId = ag.id;
+    renderTeam();
+
+    const ctx = buildRoleContext(ag.id, text);
+    const priorNotes = transcript.length
+      ? `\n\n--- ความเห็นของเพื่อนร่วมทีมที่เพิ่งพูดไปในรอบนี้ ---\n${transcript.join('\n\n')}`
+      : '';
+
+    const sysPrompt = `${ag.systemPrompt}\n\n(บริบท: คุณกำลังนั่งอยู่ในห้องประชุมเขียนบทนิยาย ตอบกระชับ 3-6 บรรทัด ในมุมของไฟล์ที่ตัวเองรับผิดชอบ และสามารถเห็นด้วยหรือแย้งความเห็นเพื่อนร่วมทีมก่อนหน้าได้)` +
+      (ctx.text ? `\n\n--- ข้อมูลจากไฟล์ของคุณ ---\n${ctx.text}` : '') +
+      priorNotes;
+
+    try {
+      const res = await callAgentWithFailover(
+        ag,
+        [{ role: 'system', content: sysPrompt }, ...recent.slice(-2), { role: 'user', content: text }],
+        getSeatProvider(ag.id)
+      );
+      const replyText = res.reply || '(ไม่ได้รับข้อความตอบกลับ)';
+      transcript.push(`[${ag.name}]: ${replyText.length > 650 ? replyText.slice(0, 650) + '...' : replyText}`);
+      STATE.messages.push({
+        role: 'assistant',
+        agentId: ag.id,
+        agentName: ag.name,
+        text: replyText,
+        providerUsed: res.providerUsed || 'AI',
+        fallbackUsed: !!res.fallbackUsed,
+        ctxInfo: ctx.badge
+      });
+    } catch (err) {
+      STATE.messages.push({
+        role: 'assistant',
+        agentId: ag.id,
+        agentName: ag.name,
+        text: '⚠️ ' + ag.name + ' ตอบไม่สำเร็จ: ' + err.message,
+        providerUsed: 'Error',
+        isError: true
+      });
+    }
+    renderChat();
+  }
+
+  if (STATE.abortMeeting) {
+    STATE.messages.push({ role: 'divider', text: 'หยุดก่อนฝ่ายผู้จัดการสรุป' });
+    return;
+  }
+
+  // Manager closes the meeting
+  STATE.workingAgentId = 'manager';
+  renderTeam();
+  const mgrCtx = buildRoleContext('manager', text);
+  const mgrSys = `${manager.systemPrompt}` +
+    (mgrCtx.text ? `\n\n--- ข้อมูลภาพรวมจากไฟล์ ---\n${mgrCtx.text}` : '') +
+    `\n\n--- รายงานจากทุกฝ่ายในห้องประชุมรอบนี้ ---\n${transcript.join('\n\n') || '(ยังไม่มีรายงาน)'}`;
+
+  try {
+    const res = await callAgentWithFailover(
+      manager,
+      [{ role: 'system', content: mgrSys }, ...recent.slice(-2), { role: 'user', content: `โจทย์ที่ผู้เขียนโยนเข้าห้องประชุม: ${text}\n\nกรุณาสรุปมติที่ประชุม ชี้จุดขัดแย้งระหว่างฝ่าย และแนะนำก้าวถัดไปให้ผู้เขียนตัดสินใจ` }],
+      getSeatProvider('manager')
+    );
+    STATE.messages.push({
+      role: 'assistant',
+      agentId: 'manager',
+      agentName: manager.name,
+      text: res.reply || '(ไม่ได้รับข้อความสรุป)',
+      providerUsed: res.providerUsed || 'AI',
+      fallbackUsed: !!res.fallbackUsed,
+      ctxInfo: `สรุปจาก ${specialists.length} ฝ่าย`
     });
   } catch (err) {
     STATE.messages.push({
       role: 'assistant',
+      agentId: 'manager',
+      agentName: manager.name,
+      text: '⚠️ ฝ่ายผู้จัดการสรุปไม่สำเร็จ: ' + err.message,
+      providerUsed: 'Error',
+      isError: true
+    });
+  }
+}
+
+async function runSolo(text, recent) {
+  const ag = getAgent(STATE.activeSoloAgent);
+  STATE.workingAgentId = ag.id;
+  renderTeam();
+  const ctx = buildRoleContext(ag.id, text);
+  const sysPrompt = ag.systemPrompt + (ctx.text ? `\n\n--- ข้อมูลจากไฟล์ ---\n${ctx.text}` : '');
+
+  const res = await callAgentWithFailover(
+    ag,
+    [{ role: 'system', content: sysPrompt }, ...recent, { role: 'user', content: text }],
+    getSeatProvider(ag.id)
+  );
+  STATE.messages.push({
+    role: 'assistant',
+    agentId: ag.id,
+    agentName: ag.name,
+    text: res.reply || '(ไม่ได้รับข้อความตอบกลับ)',
+    providerUsed: res.providerUsed || 'AI',
+    fallbackUsed: !!res.fallbackUsed,
+    ctxInfo: ctx.badge
+  });
+}
+
+async function sendChat() {
+  if (STATE.busy) {
+    if (STATE.roomMode === 'multi_room') {
+      STATE.abortMeeting = true;
+      toast('กำลังหยุดหลังฝ่ายปัจจุบันตอบจบ...');
+    }
+    return;
+  }
+
+  const input = $('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const recent = buildRecentHistory(3);
+  STATE.messages.push({ role: 'user', text });
+  input.value = '';
+  input.style.height = 'auto';
+  STATE.busy = true;
+  STATE.abortMeeting = false;
+  setSendBtnState(STATE.roomMode === 'multi_room' ? 'stop' : 'busy');
+  renderChat();
+
+  try {
+    if (STATE.roomMode === 'fast_room') await runFastRoom(text, recent);
+    else if (STATE.roomMode === 'multi_room') await runMultiRoom(text, recent);
+    else await runSolo(text, recent);
+  } catch (err) {
+    STATE.messages.push({
+      role: 'assistant',
+      agentId: 'manager',
       agentName: 'ระบบ',
       text: '⚠️ ส่งไม่สำเร็จ: ' + err.message,
-      providerUsed: 'Error'
+      providerUsed: 'Error',
+      isError: true
     });
   } finally {
     STATE.busy = false;
-    $('btnSend').disabled = false;
+    STATE.abortMeeting = false;
+    STATE.workingAgentId = null;
+    setSendBtnState('idle');
     renderTeam();
     renderChat();
   }
@@ -955,9 +1391,9 @@ function openWorldModal(item = null, prefillContent = '') {
       </div>
       <div class="field"><label>ยุคสมัย / ช่วงเวลา</label><input id="f_w_era" value="${esc(w.era)}" placeholder="เช่น ปี 1680, ภาค 1"></div>
     </div>
-    <div class="field"><label>คีย์เวิร์ด (คั่นด้วยลูกน้ำ เพื่อให้แนบอัตโนมัติแม่นขึ้น)</label><input id="f_w_tags" value="${esc(w.tags)}" placeholder="เช่น วังหลวง, ภาษี, ราชวงศ์"></div>
+    <div class="field"><label>คีย์เวิร์ด (คั่นด้วยลูกน้ำ เพื่อแนบอัตโนมัติแม่นขึ้น)</label><input id="f_w_tags" value="${esc(w.tags)}" placeholder="เช่น วังหลวง, ภาษี, ราชวงศ์"></div>
     <div class="field"><label>รายละเอียด</label><textarea id="f_w_content">${esc(w.content)}</textarea></div>
-    <label class="check-row"><input type="checkbox" id="f_w_pin" ${w.pinned ? 'checked' : ''}> 📌 ปักหมุด (ส่งให้ AI จำทุกครั้งแม้ไม่พิมพ์ชื่อ)</label>
+    <label class="check-row"><input type="checkbox" id="f_w_pin" ${w.pinned ? 'checked' : ''}> 📌 ปักหมุด (ส่งให้ฝ่ายดูแลโลกจำทุกครั้ง)</label>
     <div class="modal-foot">
       ${isEdit ? `<button class="danger-btn" id="btnDelWorld">ลบ</button>` : ''}
       <button class="primary-btn" id="btnSaveWorldModal">บันทึก</button>
@@ -1005,7 +1441,7 @@ function openCharModal(item = null, prefillDetails = '') {
     </div>
     <div class="row-2">
       <div class="field"><label>ชื่อตัวละคร *</label><input id="f_c_name" value="${esc(c.name)}" placeholder="ชื่อหลัก"></div>
-      <div class="field"><label>ฉายา / ชื่อรอง / ตำแหน่ง</label><input id="f_c_alias" value="${esc(c.alias)}" placeholder="ช่วยให้ AI จับชื่อได้แม่น"></div>
+      <div class="field"><label>ฉายา / ชื่อรอง / ตำแหน่ง</label><input id="f_c_alias" value="${esc(c.alias)}" placeholder="ช่วยให้จับชื่อได้แม่น"></div>
     </div>
     <div class="row-2">
       <div class="field"><label>ฝ่าย / สังกัด / ตระกูล</label><input id="f_c_faction" value="${esc(c.faction)}" placeholder="เช่น ฝ่ายขุนนางเก่า, กองทัพเหนือ"></div>
@@ -1019,7 +1455,7 @@ function openCharModal(item = null, prefillDetails = '') {
     <div class="field"><label>บทบาท</label><input id="f_c_role" value="${esc(c.role)}" placeholder="เช่น พระเอก / ศัตรูภาค 1 / แม่ทัพ"></div>
     <div class="field"><label>ความสัมพันธ์กับตัวละครอื่น</label><input id="f_c_rel" value="${esc(c.relations)}" placeholder="เช่น ศิษย์พี่ของ..., คู่ปรับลับของ..."></div>
     <div class="field"><label>นิสัย ปมในใจ ความสามารถ และเหตุการณ์ล่าสุด</label><textarea id="f_c_details">${esc(c.details)}</textarea></div>
-    <label class="check-row"><input type="checkbox" id="f_c_pin" ${c.pinned ? 'checked' : ''}> 📌 ปักหมุด (ตัวละครหลักที่ให้ AI จำตลอด)</label>
+    <label class="check-row"><input type="checkbox" id="f_c_pin" ${c.pinned ? 'checked' : ''}> 📌 ปักหมุด (ตัวละครหลักที่ให้ฝ่ายตัวละครจำตลอด)</label>
     <div class="modal-foot">
       ${isEdit ? `<button class="danger-btn" id="btnDelChar">ลบ</button>` : ''}
       <button class="primary-btn" id="btnSaveCharModal">บันทึก</button>
@@ -1071,7 +1507,7 @@ function openNoteModal(item = null, prefillContent = '') {
       <div class="field"><label>หัวข้อ *</label><input id="f_n_title" value="${esc(n.title)}" placeholder="เช่น ปมการลอบสังหารภาค 1"></div>
       <div class="field"><label>หมวด</label>
         <select id="f_n_cat">
-          ${['ปมเรื่อง','โครงตอน','ข้อมูลประวัติศาสตร์','ไอเดียฉาก'].map(s =>
+          ${['ปมเรื่อง','โครงตอน','ข้อมูลประวัติศาสตร์','ไอเดียฉาก','มติที่ประชุม'].map(s =>
             `<option value="${s}" ${n.category===s?'selected':''}>${s}</option>`).join('')}
         </select>
       </div>
@@ -1149,9 +1585,20 @@ function openContextPickerModal() {
 
 function openSettingsModal() {
   const p = STATE.providers;
+  const provOpts = cur => ['auto','gemini','openrouter_free','groq','openrouter_pro'].map(k =>
+    `<option value="${k}" ${cur === k ? 'selected' : ''}>${k === 'auto' ? '⚡ ออโต้ฟรี' : k === 'gemini' ? 'Gemini ฟรี' : k === 'openrouter_free' ? 'OpenRouter ฟรี' : k === 'groq' ? 'Groq ฟรี' : 'OR โปร (ใช้เครดิต)'}</option>`
+  ).join('');
+
+  const seatRows = AGENTS.map(a => `
+    <div class="seat-row">
+      <span style="font-size:13.5px;"><b>${a.name}</b> <small style="color:var(--text-muted)">(${a.role})</small></span>
+      <select id="s_seat_${a.id}">${provOpts(getSeatProvider(a.id))}</select>
+    </div>
+  `).join('');
+
   openModal(`
     <div class="modal-head">
-      <div class="modal-title">ตั้งค่าห้องเขียนบท</div>
+      <div class="modal-title">ตั้งค่าห้องประชุม & ทีม AI</div>
       <button class="mini-btn" onclick="closeModal()">ปิด</button>
     </div>
     <div class="status-strip">
@@ -1162,6 +1609,12 @@ function openSettingsModal() {
     <div class="field"><label>ชื่อนิยาย (แสดงบนหัวแอป)</label><input id="s_title" value="${esc(STATE.config.novelTitle)}"></div>
     <div class="field"><label>Google Apps Script Web App URL</label><input id="s_url" value="${esc(STATE.url)}" placeholder="https://script.google.com/macros/s/.../exec"></div>
     <div class="field"><label>APP_PIN (ที่ตั้งไว้ใน Script Properties)</label><input id="s_pin" type="password" value="${esc(STATE.pin)}" placeholder="ใส่รหัส PIN"></div>
+
+    <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+    <div style="font-size:13px;font-weight:600;margin-bottom:4px;">แบ่งเจ้า AI ประจำแต่ละฝ่าย (เฉพาะโหมดประชุมจริง/เดี่ยว)</div>
+    <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:6px;">ถ้าเจ้าไหนติด 429 ระบบจะสลับไปเจ้าสำรองให้อัตโนมัติ ส่วนโหมด "ประชุมรวม 1 ครั้ง" จะใช้เจ้าที่ตั้งให้ <b>ฝ่ายผู้จัดการ</b></div>
+    ${seatRows}
+
     <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
     <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px;">ชื่อโมเดลแต่ละเจ้า (เปลี่ยนเองได้ตลอดเมื่อมีรุ่นใหม่)</div>
     <div class="field"><label>Gemini ฟรี (Google AI Studio)</label><input id="s_m_gem" value="${esc(STATE.config.geminiModel)}"></div>
@@ -1183,13 +1636,17 @@ function openSettingsModal() {
     STATE.config.openrouterFreeModel = $('s_m_orf').value.trim() || DEFAULT_CONFIG.openrouterFreeModel;
     STATE.config.groqModel = $('s_m_groq').value.trim() || DEFAULT_CONFIG.groqModel;
     STATE.config.openrouterProModel = $('s_m_orp').value.trim() || DEFAULT_CONFIG.openrouterProModel;
+    AGENTS.forEach(a => {
+      STATE.config['seat_' + a.id] = $('s_seat_' + a.id).value;
+    });
+
     saveLocalCache();
     closeModal();
     if (STATE.url && STATE.pin) {
       try {
         await apiCall({ action: 'saveConfig', config: STATE.config });
         await syncFromSheet();
-        toast('เชื่อมต่อและบันทึกตั้งค่าแล้ว');
+        toast('บันทึกการตั้งค่าทีม AI แล้ว');
       } catch (e) {
         toast('เชื่อมต่อไม่สำเร็จ: ' + e.message);
       }
@@ -1211,13 +1668,14 @@ function applyTheme(t) {
 $('btnTheme').onclick = () => applyTheme(STATE.theme === 'dark' ? 'light' : 'dark');
 $('btnSettings').onclick = openSettingsModal;
 $('btnSync').onclick = syncFromSheet;
-$('btnSmartCtx').onclick = () => { STATE.smartContext = !STATE.smartContext; updateContextPill(); toast(STATE.smartContext ? 'เปิดแนบการ์ดอัตโนมัติแล้ว' : 'ปิดแนบอัตโนมัติ'); };
+$('btnSmartCtx').onclick = () => { STATE.smartContext = !STATE.smartContext; updateContextPill(); toast(STATE.smartContext ? 'เปิดแนบไฟล์อัตโนมัติแล้ว' : 'ปิดแนบอัตโนมัติ'); };
 $('btnPickCtx').onclick = openContextPickerModal;
-$('btnClearChat').onclick = () => { STATE.messages = []; renderChat(); toast('เริ่มหัวข้อใหม่แล้ว'); };
+$('btnClearChat').onclick = () => { STATE.messages = []; renderChat(); toast('เริ่มรอบประชุมใหม่แล้ว'); };
 
-$('providerMode').onchange = e => {
-  STATE.providerMode = e.target.value;
-  localStorage.setItem('ns_pmode', STATE.providerMode);
+$('roomMode').onchange = e => {
+  STATE.roomMode = e.target.value;
+  localStorage.setItem('ns_rmode', STATE.roomMode);
+  renderTeam();
 };
 
 document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1232,9 +1690,20 @@ document.querySelectorAll('.nav-btn').forEach(btn => {
 $('teamStrip').onclick = e => {
   const card = e.target.closest('.agent-card');
   if (!card || STATE.busy) return;
-  STATE.activeAgent = card.dataset.agent;
+  const id = card.dataset.agent;
+
+  if (STATE.roomMode === 'solo') {
+    STATE.activeSoloAgent = id;
+  } else {
+    if (id === 'manager') {
+      toast('ฝ่ายผู้จัดการประจำหัวโต๊ะทุกการประชุมครับ');
+      return;
+    }
+    if (STATE.attending.has(id)) STATE.attending.delete(id);
+    else STATE.attending.add(id);
+    localStorage.setItem('ns_attend', JSON.stringify(Array.from(STATE.attending)));
+  }
   renderTeam();
-  if (STATE.messages.length === 0) renderChat();
 };
 
 $('promptChips').onclick = e => {
