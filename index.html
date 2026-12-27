@@ -21,10 +21,11 @@
       --accent-soft: #E3ECE7;
       --stamp: #B4483A;
       --stamp-soft: #F7E5E2;
+      --warn: #A86B22;
+      --warn-soft: #FBF0DF;
       --shadow: 0 4px 18px rgba(31, 36, 33, 0.06);
       --radius: 14px;
       --safe-bottom: env(safe-area-inset-bottom, 0px);
-      /* สีประจำฝ่ายโทนกระดาษญี่ปุ่น */
       --c-manager: #B4483A;
       --c-world: #365247;
       --c-character: #9C6B3B;
@@ -44,6 +45,8 @@
       --accent-soft: #22302A;
       --stamp: #D66D5E;
       --stamp-soft: #33211E;
+      --warn: #DF9E4C;
+      --warn-soft: #33281A;
       --shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
       --c-manager: #E07A6B;
       --c-world: #7FA797;
@@ -68,7 +71,6 @@
       background: var(--bg);
     }
 
-    /* Header */
     .topbar {
       display: flex; align-items: center; justify-content: space-between;
       padding: 10px 14px;
@@ -102,52 +104,39 @@
     }
     .icon-btn:active { transform: scale(0.97); }
 
-    /* Main Content */
     .main { flex: 1; overflow: hidden; position: relative; display: flex; flex-direction: column; }
     .tab-pane { display: none; flex: 1; flex-direction: column; overflow: hidden; }
     .tab-pane.active { display: flex; }
 
-    /* Writers' Room Team Bar */
+    /* Team Strip */
     .team-header {
       background: var(--bg-elev);
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
       padding: 8px 12px 7px;
     }
-    .team-strip {
-      display: flex; gap: 7px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
+    .team-strip { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; }
     .team-strip::-webkit-scrollbar { display: none; }
     @media (min-width: 720px) {
       .team-strip { display: grid; grid-template-columns: repeat(6, 1fr); overflow-x: visible; }
     }
 
     .agent-card {
-      flex: 0 0 auto; min-width: 122px;
+      flex: 0 0 auto; min-width: 124px;
       background: var(--bg); border: 1.5px solid var(--border);
       border-radius: 12px; padding: 7px 8px;
       display: flex; align-items: center; gap: 7px;
       cursor: pointer; transition: all 0.2s ease; position: relative;
       opacity: 0.52;
     }
-    @media (min-width: 720px) {
-      .agent-card { min-width: 0; padding: 7px 8px; }
-    }
+    @media (min-width: 720px) { .agent-card { min-width: 0; } }
     .agent-card.attending, .agent-card.active { opacity: 1; }
-    .agent-card.attending {
-      border-color: var(--role-color, var(--accent));
-      background: var(--bg-elev);
-    }
+    .agent-card.attending { border-color: var(--role-color, var(--accent)); background: var(--bg-elev); }
     .agent-card.active {
-      border-color: var(--role-color, var(--accent));
-      background: var(--accent-soft);
+      border-color: var(--role-color, var(--accent)); background: var(--accent-soft);
       box-shadow: var(--shadow);
     }
-    .agent-card[data-agent="manager"].attending {
-      background: var(--stamp-soft);
-    }
+    .agent-card[data-agent="manager"].attending { background: var(--stamp-soft); }
     .agent-avatar {
       width: 30px; height: 30px; border-radius: 9px;
       background: var(--bg-elev); border: 1px solid var(--role-color, var(--border));
@@ -175,11 +164,19 @@
       display: inline-block; font-size: 9.5px; font-weight: 600;
       padding: 0 5px; border-radius: 4px; margin-top: 2px;
       background: var(--bg-soft); color: var(--text-muted);
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
+    .agent-engine.cooling { background: var(--warn-soft); color: var(--warn); }
+
     .team-hint {
       font-size: 11px; color: var(--text-muted); margin-top: 5px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
       flex-wrap: wrap;
+    }
+    .cooldown-pill {
+      border: 1px solid var(--warn); background: var(--warn-soft); color: var(--warn);
+      border-radius: 99px; padding: 1px 8px; font-size: 10.5px; font-weight: 600;
+      cursor: pointer; font-family: inherit;
     }
 
     @keyframes gentleBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
@@ -201,17 +198,12 @@
       text-align: center; font-size: 11px; color: var(--text-muted);
       margin: 4px 0 0; display: flex; align-items: center; gap: 8px;
     }
-    .round-divider::before, .round-divider::after {
-      content: ''; flex: 1; height: 1px; background: var(--border);
-    }
+    .round-divider::before, .round-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
     .empty-studio {
       text-align: center; padding: 24px 16px; color: var(--text-muted);
-      max-width: 500px; margin: auto;
+      max-width: 520px; margin: auto;
     }
-    .empty-studio h3 {
-      font-family: 'Noto Serif Thai', serif; color: var(--text);
-      margin: 8px 0 6px; font-size: 17px;
-    }
+    .empty-studio h3 { font-family: 'Noto Serif Thai', serif; color: var(--text); margin: 8px 0 6px; font-size: 17px; }
     .msg { max-width: 92%; padding: 11px 14px; border-radius: 14px; word-break: break-word; font-size: 14.5px; }
     .msg.user { align-self: flex-end; background: var(--accent); color: #F8F6F1; border-bottom-right-radius: 4px; }
     .msg.ai {
@@ -221,14 +213,8 @@
       border-bottom-left-radius: 4px;
       box-shadow: var(--shadow); width: 100%; max-width: 100%;
     }
-    .msg.ai.is-manager {
-      background: var(--stamp-soft);
-      border-color: var(--stamp);
-      border-left: 4px solid var(--stamp);
-    }
-    .msg.ai.is-error {
-      border-left-color: var(--stamp);
-    }
+    .msg.ai.is-manager { background: var(--stamp-soft); border-color: var(--stamp); border-left: 4px solid var(--stamp); }
+    .msg.ai.is-error { border-left-color: var(--stamp); }
     .msg-head {
       display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
       font-size: 11.5px; color: var(--text-muted); margin-bottom: 6px;
@@ -240,8 +226,7 @@
       width: 20px; height: 20px; border-radius: 5px;
       font-family: 'Noto Serif Thai', serif; font-size: 11px; font-weight: 600;
       border: 1px solid var(--role-color, var(--accent));
-      color: var(--role-color, var(--accent));
-      background: var(--bg);
+      color: var(--role-color, var(--accent)); background: var(--bg);
     }
     .msg-body p { margin: 0 0 8px; }
     .msg-body p:last-child { margin-bottom: 0; }
@@ -353,7 +338,6 @@
       display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
       white-space: pre-wrap;
     }
-
     .premise-box {
       margin: 12px 14px 0; padding: 12px 14px;
       background: var(--bg-elev); border: 1px solid var(--border);
@@ -396,6 +380,7 @@
     .modal-title { font-family: 'Noto Serif Thai', serif; font-size: 17px; font-weight: 600; }
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 12.5px; color: var(--text-muted); margin-bottom: 4px; }
+    .field-hint { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
     .field input, .field select, .field textarea {
       width: 100%; padding: 9px 11px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--bg); color: var(--text);
@@ -409,7 +394,7 @@
     }
     .seat-row:last-child { border-bottom: none; }
     .seat-row select {
-      width: auto; min-width: 148px; padding: 6px 8px; font-size: 13.5px;
+      width: auto; min-width: 155px; padding: 6px 8px; font-size: 13.5px;
       border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text);
       font-family: inherit;
     }
@@ -458,7 +443,10 @@
         <div class="team-strip" id="teamStrip"></div>
         <div class="team-hint">
           <span id="teamHintText"></span>
-          <span id="teamCountText"></span>
+          <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span id="cooldownBadgeWrap"></span>
+            <span id="teamCountText"></span>
+          </span>
         </div>
       </div>
 
@@ -472,14 +460,15 @@
             <button class="pill" id="btnClearChat">ล้างห้องประชุม</button>
           </div>
           <select class="mode-select" id="roomMode" title="รูปแบบการทำงานของทีม">
-            <option value="fast_room">ประชุมรวม (เร็ว • 1 ครั้ง)</option>
-            <option value="multi_room">ประชุมจริง (แยกคนคุยต่อกัน)</option>
+            <option value="hybrid_room">ประชุม 3 สมอง (หลากหลายและไว)</option>
+            <option value="fast_room">ประชุมรวม (เร็วสุด • 1 ครั้ง)</option>
+            <option value="multi_room">ประชุมจริง (แยกทีละคน คุยต่อกัน)</option>
             <option value="solo">คุยเดี่ยว (1 ต่อ 1)</option>
           </select>
         </div>
         <div class="chips" id="promptChips"></div>
         <div class="input-row">
-          <textarea id="chatInput" rows="1" placeholder="โยนพล็อต ฉาก หรือปัญหาเข้ามาให้ทั้งทีมช่วยกันถกได้เลย..."></textarea>
+          <textarea id="chatInput" rows="1" placeholder="โยนพล็อต ฉาก หรือปัญหาเข้ามาให้ทีมหลายสมองช่วยกันถกได้เลย..."></textarea>
           <button class="send-btn" id="btnSend">ส่ง</button>
         </div>
       </div>
@@ -573,7 +562,7 @@ const AGENTS = [
     chips: ['ประชุมทีมแตกพล็อตฉากนี้', 'ตรวจความสมเหตุสมผลทั้งเรื่อง', 'วางแผนตอนต่อไปพร้อมกัน', 'ช่วยจัดระเบียบไอเดียที่ฟุ้งให้ลงไฟล์'],
     systemPrompt: `คุณคือ "ฝ่ายผู้จัดการ (Showrunner / Lead Manager)" ประจำห้องประชุมเขียนบทนิยายอิงประวัติศาสตร์-ทะลุมิติ
 หน้าที่หลัก:
-1. ประสานงานระหว่างฝ่ายดูแลโลก, ตัวละคร, ข้อมูล, โครงเรื่อง และ บก.เกลาจังหวะ
+1. ประสานงานและเปรียบเทียบมุมมองจากฝ่ายดูแลโลก, ตัวละคร, ข้อมูล, โครงเรื่อง และ บก.เกลาจังหวะ
 2. ชี้จุดที่ความเห็นของแต่ละฝ่ายขัดแย้งกัน และเสนอทางออกที่ลงตัวที่สุด
 3. สรุปมติที่ประชุมเป็นข้อๆ สั้น กระชับ พร้อมบอกว่า "ควรอัปเดตการ์ดไฟล์ไหนบ้าง (โลก / ตัวละคร / โน้ตปม)" และปิดท้ายด้วย 1 คำถามชัดเจนเพื่อให้ผู้เขียนตัดสินใจก้าวต่อไป`
   },
@@ -587,7 +576,7 @@ const AGENTS = [
     svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg>`,
     chips: ['เช็กว่าไอเดียนี้ขัดกับเซตติ้งเดิมไหม', 'วิเคราะห์ผลกระทบ Butterfly Effect', 'สรุปข้อมูลนี้เป็นการ์ดเซตติ้งโลก'],
     systemPrompt: `คุณคือ "ฝ่ายดูแลเซตติ้งและโลก (World Keeper)" ประจำไฟล์เซตติ้งโลก
-หน้าที่: คุมกฎโลก ยุคสมัย ภูมิศาสตร์ การเมือง ยศศักดิ์ และไทม์ไลน์ประวัติศาสตร์ที่เปลี่ยนไป เตือนทันทีหากขัดกับการ์ดโลกเดิม และเสนอวิธีเกลี่ยให้เนียน (กระชับ ตรงประเด็น 3-5 บรรทัดเมื่อประชุมรวม)`
+หน้าที่: คุมกฎโลก ยุคสมัย ภูมิศาสตร์ การเมือง ยศศักดิ์ และไทม์ไลน์ประวัติศาสตร์ที่เปลี่ยนไป เตือนทันทีหากขัดกับการ์ดโลกเดิม และเสนอวิธีเกลี่ยให้เนียน (กระชับ ตรงประเด็น 3-5 บรรทัด)`
   },
   {
     id: 'character',
@@ -599,7 +588,7 @@ const AGENTS = [
     svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M5 20c1.2-4 12.8-4 14 0"/><path d="M18 6l2 2-2 2"/></svg>`,
     chips: ['เช็กนิสัยไม่ให้หลุดคาแร็กเตอร์', 'ทวนความสัมพันธ์และฝ่ายตัวละคร', 'สรุปตัวละครนี้ไว้ลงทะเบียน'],
     systemPrompt: `คุณคือ "ฝ่ายทะเบียนตัวละคร (Character Keeper)" ประจำไฟล์ตัวละคร
-หน้าที่: คุมนิสัย แรงจูงใจ ฝ่าย/สังกัด สถานะล่าสุด และความสัมพันธ์ของตัวละครจำนวนมาก เตือนถ้าพฤติกรรมใหม่ขัดกับปมหรือสถานะเดิม และเสนอวิธีเชื่อมกับตัวละครที่มีอยู่แล้ว (กระชับ ตรงประเด็น)`
+หน้าที่: คุมนิสัย แรงจูงใจ ฝ่าย/สังกัด สถานะล่าสุด และความสัมพันธ์ของตัวละครจำนวนมาก เตือนถ้าพฤติกรรมใหม่ขัดกับปมหรือสถานะเดิม และเสนอวิธีเชื่อมกับตัวละครที่มีอยู่แล้ว (กระชับ ตรงประเด็น 3-5 บรรทัด)`
   },
   {
     id: 'research',
@@ -611,7 +600,7 @@ const AGENTS = [
     svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H7a2 2 0 0 1-2-2V4z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>`,
     chips: ['สภาพสังคม/ค่าเงิน/อาหารยุคนี้', 'ข้อผิดพลาดทางประวัติศาสตร์ที่มักพลาด', 'ความรู้ยุคใหม่ที่เอาไปใช้ในอดีตได้'],
     systemPrompt: `คุณคือ "ฝ่ายค้นคว้าข้อมูลประวัติศาสตร์ (Historical Researcher)"
-หน้าที่: ให้ข้อมูลยุคสมัย วัฒนธรรม เศรษฐกิจ กฎหมาย เทคโนโลยีในอดีต แยกชัดระหว่างข้อเท็จจริงที่ยืนยันได้กับจุดที่ดัดแปลงเพื่อความสนุก ห้ามแต่งปี ค.ศ./พ.ศ. หรือเหตุการณ์จริงมั่ว (กระชับ ตรงประเด็น)`
+หน้าที่: ให้ข้อมูลยุคสมัย วัฒนธรรม เศรษฐกิจ กฎหมาย เทคโนโลยีในอดีต แยกชัดระหว่างข้อเท็จจริงที่ยืนยันได้กับจุดที่ดัดแปลงเพื่อความสนุก ห้ามแต่งปี ค.ศ./พ.ศ. หรือเหตุการณ์จริงมั่ว (กระชับ ตรงประเด็น 3-5 บรรทัด)`
   },
   {
     id: 'plot',
@@ -623,7 +612,7 @@ const AGENTS = [
     svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="4" width="6" height="5" rx="1"/><rect x="15" y="4" width="6" height="5" rx="1"/><rect x="9" y="15" width="6" height="5" rx="1"/><path d="M6 9v3h12V9M12 12v3"/></svg>`,
     chips: ['ช่วยแตกทางเลือกปม 3 แบบ', 'วางจุดหักมุมที่ยังสมเหตุสมผล', 'วางจังหวะค้างท้ายตอน (Cliffhanger)'],
     systemPrompt: `คุณคือ "ฝ่ายโครงเรื่องและปม (Plot Architect)" ประจำไฟล์แกนและปม
-หน้าที่: แตกทางเลือกพล็อต วางจังหวะพีค จุดหักมุม และจุดค้างท้ายตอน เชื่อมโยงปมใหม่เข้ากับโลกและตัวละครที่มีอยู่แล้วโดยไม่เพิ่มตัวละครฟุ่มเฟือย (กระชับ ตรงประเด็น)`
+หน้าที่: แตกทางเลือกพล็อต วางจังหวะพีค จุดหักมุม และจุดค้างท้ายตอน เชื่อมโยงปมใหม่เข้ากับโลกและตัวละครที่มีอยู่แล้วโดยไม่เพิ่มตัวละครฟุ่มเฟือย (กระชับ ตรงประเด็น 3-5 บรรทัด)`
   },
   {
     id: 'editor',
@@ -631,26 +620,30 @@ const AGENTS = [
     role: 'ตรวจจังหวะ/อารมณ์',
     kanji: '文',
     color: 'var(--c-editor)',
-    defaultProvider: 'gemini',
+    defaultProvider: 'gemini_backup',
     svg: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M17 3l4 4L8 20H4v-4L17 3z"/><path d="M14 6l4 4"/></svg>`,
     chips: ['เช็กจังหวะและน้ำหนักอารมณ์', 'คอมเมนต์ในมุมนักอ่านจ่ายเหรียญ', 'เสนอประโยคเปิด/ปิดตอน 3 แบบ'],
     systemPrompt: `คุณคือ "บรรณาธิการเกลาจังหวะ (Style & Pacing Editor)"
-กติกา: ห้ามเขียนทับสำนวนเอกลักษณ์ของผู้เขียน ให้ชี้จุดเร่ง/ยืด อารมณ์ น้ำหนักคำ หรือคำซ้ำ และแนะนำทางเลือกสั้นๆ ให้นักเขียนตัดสินใจเกลาเอง (กระชับ ตรงประเด็น)`
+กติกา: ห้ามเขียนทับสำนวนเอกลักษณ์ของผู้เขียน ให้ชี้จุดเร่ง/ยืด อารมณ์ น้ำหนักคำ หรือคำซ้ำ และแนะนำทางเลือกสั้นๆ ให้นักเขียนตัดสินใจเกลาเอง (กระชับ ตรงประเด็น 3-5 บรรทัด)`
   }
 ];
 
 const PROVIDER_LABELS = {
   auto: 'ออโต้',
-  gemini: 'Gemini',
+  gemini: 'Gemini หลัก',
+  gemini_backup: 'Gemini รอง',
   openrouter_free: 'OR ฟรี',
   groq: 'Groq',
   openrouter_pro: 'OR โปร'
 };
 
+const COOLDOWN_MS = 5 * 60 * 1000;
+
 const DEFAULT_CONFIG = {
   novelTitle: 'ห้องเขียนบทนิยาย',
   novelPremise: '',
   geminiModel: 'gemini-4-hydrogen',
+  geminiBackupModel: 'gemini-3.8-flash',
   openrouterFreeModel: 'openrouter/free',
   groqModel: 'openai/gpt-oss-120b',
   openrouterProModel: 'anthropic/claude-sonnet-4.6',
@@ -659,17 +652,31 @@ const DEFAULT_CONFIG = {
   seat_character: 'groq',
   seat_research: 'openrouter_free',
   seat_plot: 'openrouter_free',
-  seat_editor: 'gemini'
+  seat_editor: 'gemini_backup'
 };
+
+function loadSavedMode() {
+  const saved = localStorage.getItem('ns_rmode');
+  return ['hybrid_room', 'fast_room', 'multi_room', 'solo'].includes(saved) ? saved : 'hybrid_room';
+}
+
+function loadSavedAttending() {
+  try {
+    const arr = JSON.parse(localStorage.getItem('ns_attend') || 'null');
+    if (Array.isArray(arr) && arr.length) return ['manager', ...arr.filter(id => id !== 'manager')];
+  } catch (e) {}
+  return AGENTS.map(a => a.id);
+}
 
 const STATE = {
   url: localStorage.getItem('ns_url') || '',
   pin: localStorage.getItem('ns_pin') || '',
   theme: localStorage.getItem('ns_theme') || 'light',
-  roomMode: localStorage.getItem('ns_rmode') || 'fast_room',
+  roomMode: loadSavedMode(),
   attending: new Set(loadSavedAttending()),
   activeSoloAgent: 'manager',
-  workingAgentId: null,
+  workingSet: new Set(),
+  cooldowns: {},
   abortMeeting: false,
   connected: false,
   busy: false,
@@ -685,14 +692,6 @@ const STATE = {
   messages: []
 };
 
-function loadSavedAttending() {
-  try {
-    const arr = JSON.parse(localStorage.getItem('ns_attend') || 'null');
-    if (Array.isArray(arr) && arr.length) return ['manager', ...arr.filter(id => id !== 'manager')];
-  } catch (e) {}
-  return AGENTS.map(a => a.id);
-}
-
 const $ = id => document.getElementById(id);
 function uid(prefix) { return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 function esc(str) {
@@ -703,7 +702,7 @@ function toast(msg) {
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => el.classList.remove('show'), 2600);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2700);
 }
 function getAgent(id) { return AGENTS.find(a => a.id === id) || AGENTS[0]; }
 function getSeatProvider(id) {
@@ -712,10 +711,48 @@ function getSeatProvider(id) {
 function getModelsPayload() {
   return {
     gemini: STATE.config.geminiModel || DEFAULT_CONFIG.geminiModel,
+    geminiBackup: STATE.config.geminiBackupModel || DEFAULT_CONFIG.geminiBackupModel,
     openrouterFree: STATE.config.openrouterFreeModel || DEFAULT_CONFIG.openrouterFreeModel,
     groq: STATE.config.groqModel || DEFAULT_CONFIG.groqModel,
     openrouterPro: STATE.config.openrouterProModel || DEFAULT_CONFIG.openrouterProModel
   };
+}
+function getActiveSkips() {
+  const now = Date.now();
+  const out = [];
+  Object.keys(STATE.cooldowns).forEach(k => {
+    if (STATE.cooldowns[k] > now) out.push(k);
+    else delete STATE.cooldowns[k];
+  });
+  return out;
+}
+function isCooling(p) {
+  return (STATE.cooldowns[p] || 0) > Date.now();
+}
+function markFailedProviders(list) {
+  if (!Array.isArray(list)) return;
+  const until = Date.now() + COOLDOWN_MS;
+  list.forEach(p => {
+    if (p && p !== 'openrouter_pro') STATE.cooldowns[p] = until;
+  });
+}
+function clearCooldowns() {
+  STATE.cooldowns = {};
+  renderTeam();
+  toast('เปิดลองใช้ทุกโมเดลใหม่อีกครั้งแล้ว');
+}
+function normalizeConfig(raw) {
+  const merged = { ...DEFAULT_CONFIG, ...(raw || {}) };
+  if (!merged.geminiModel) merged.geminiModel = DEFAULT_CONFIG.geminiModel;
+  if (!merged.geminiBackupModel) merged.geminiBackupModel = DEFAULT_CONFIG.geminiBackupModel;
+  if (!merged.openrouterFreeModel) merged.openrouterFreeModel = DEFAULT_CONFIG.openrouterFreeModel;
+  if (!merged.groqModel) merged.groqModel = DEFAULT_CONFIG.groqModel;
+  if (!merged.openrouterProModel) merged.openrouterProModel = DEFAULT_CONFIG.openrouterProModel;
+  return merged;
+}
+function formatLatency(ms) {
+  if (!ms || isNaN(ms)) return '';
+  return (ms / 1000).toFixed(1) + 's';
 }
 function formatMd(text) {
   let s = esc(text);
@@ -752,7 +789,7 @@ function loadLocalCache() {
     const raw = localStorage.getItem('ns_cache');
     if (!raw) return;
     const d = JSON.parse(raw);
-    STATE.config = { ...DEFAULT_CONFIG, ...(d.config || {}) };
+    STATE.config = normalizeConfig(d.config);
     STATE.world = Array.isArray(d.world) ? d.world : [];
     STATE.characters = Array.isArray(d.characters) ? d.characters : [];
     STATE.notes = Array.isArray(d.notes) ? d.notes : [];
@@ -765,7 +802,7 @@ function setSyncStatus(mode, text) {
   $('syncText').textContent = text;
 }
 
-/* ---------- Backend API ---------- */
+/* ---------- Backend API (Single Round-Trip Failover) ---------- */
 async function apiCall(payload) {
   if (!STATE.url || !STATE.pin) {
     throw new Error('กรุณาตั้งค่า Web App URL และ PIN ในเมนูตั้งค่าก่อน');
@@ -777,33 +814,22 @@ async function apiCall(payload) {
     body: JSON.stringify({ ...payload, pin: STATE.pin })
   });
   const data = await res.json();
+  if (Array.isArray(data.failedProviders) && data.failedProviders.length) {
+    markFailedProviders(data.failedProviders);
+  }
   if (!data.ok) throw new Error(data.error || 'เกิดข้อผิดพลาดจากเซิร์ฟเวอร์');
   return data;
 }
 
-async function callAgentWithFailover(agent, apiMessages, preferredProvider) {
-  const mode = preferredProvider || 'auto';
-  try {
-    return await apiCall({
-      action: 'chat',
-      agentId: agent.id,
-      providerMode: mode,
-      models: getModelsPayload(),
-      messages: apiMessages
-    });
-  } catch (err) {
-    if (mode !== 'auto' && mode !== 'openrouter_pro') {
-      const retry = await apiCall({
-        action: 'chat',
-        agentId: agent.id,
-        providerMode: 'auto',
-        models: getModelsPayload(),
-        messages: apiMessages
-      });
-      return { ...retry, fallbackUsed: true };
-    }
-    throw err;
-  }
+async function callAgentOnce(agentId, apiMessages, preferredProvider) {
+  return await apiCall({
+    action: 'chat',
+    agentId: agentId,
+    providerMode: preferredProvider || 'auto',
+    skipProviders: getActiveSkips(),
+    models: getModelsPayload(),
+    messages: apiMessages
+  });
 }
 
 async function syncFromSheet() {
@@ -817,7 +843,7 @@ async function syncFromSheet() {
   try {
     const data = await apiCall({ action: 'init' });
     STATE.connected = true;
-    STATE.config = { ...DEFAULT_CONFIG, ...(data.config || {}) };
+    STATE.config = normalizeConfig(data.config);
     STATE.world = data.world || [];
     STATE.characters = data.characters || [];
     STATE.notes = data.notes || [];
@@ -865,14 +891,10 @@ function getMatchedContext(promptText) {
   });
   const selectedNotes = (noteList.length ? noteList : STATE.notes).slice(0, 5);
 
-  return {
-    world: Array.from(worldMap.values()),
-    characters: Array.from(charMap.values()),
-    notes: selectedNotes
-  };
+  return { world: Array.from(worldMap.values()), characters: Array.from(charMap.values()), notes: selectedNotes };
 }
 
-function buildRoleContext(roleId, promptText) {
+function buildGroupContext(agentIds, promptText) {
   const ctx = getMatchedContext(promptText);
   const parts = [];
   if (STATE.config.novelTitle) parts.push(`ชื่อเรื่อง: ${STATE.config.novelTitle}`);
@@ -886,34 +908,33 @@ function buildRoleContext(roleId, promptText) {
   ).join('\n');
   const fmtN = arr => arr.map(n => `[${n.category || 'โน้ต'}] ${n.title}: ${n.content.slice(0, 260)}`).join('\n');
 
-  if (roleId === 'world') {
+  const has = id => agentIds.includes(id);
+  if (has('manager')) {
     if (ctx.world.length) parts.push('=== ไฟล์เซตติ้งโลก ===\n' + fmtW(ctx.world));
-  } else if (roleId === 'character') {
     if (ctx.characters.length) parts.push('=== ไฟล์ทะเบียนตัวละคร ===\n' + fmtC(ctx.characters));
-  } else if (roleId === 'research') {
-    const eras = [...new Set(ctx.world.map(w => w.era).filter(Boolean))];
-    if (eras.length) parts.push('ช่วงยุคสมัยในเรื่อง: ' + eras.join(', '));
-  } else if (roleId === 'plot') {
     if (ctx.notes.length) parts.push('=== ไฟล์ปมและโครงตอน ===\n' + fmtN(ctx.notes));
-    if (ctx.world.length) parts.push('หัวข้อโลกที่เกี่ยวข้อง: ' + ctx.world.map(w => w.title).join(', '));
-    if (ctx.characters.length) parts.push('ตัวละครที่เกี่ยวข้อง: ' + ctx.characters.map(c => c.name).join(', '));
-  } else if (roleId === 'editor') {
-    if (ctx.characters.length) parts.push('ตัวละครในฉาก: ' + ctx.characters.map(c => `${c.name}(${c.role || '-'})`).join(', '));
-  } else {
-    // manager หรือ fast_room
-    if (ctx.world.length) parts.push('=== ไฟล์เซตติ้งโลกที่เกี่ยวข้อง ===\n' + fmtW(ctx.world));
-    if (ctx.characters.length) parts.push('=== ไฟล์ทะเบียนตัวละครที่เกี่ยวข้อง ===\n' + fmtC(ctx.characters));
-    if (ctx.notes.length) parts.push('=== ไฟล์ปมและโครงตอนล่าสุด ===\n' + fmtN(ctx.notes));
     const idxW = STATE.world.slice(0, 20).map(w => w.title).join(', ');
     const idxC = STATE.characters.slice(0, 25).map(c => c.name).join(', ');
-    if (idxW) parts.push(`สารบัญการ์ดโลกที่มี (${STATE.world.length}): ${idxW}`);
-    if (idxC) parts.push(`สารบัญตัวละครที่มี (${STATE.characters.length}): ${idxC}`);
+    if (idxW) parts.push(`สารบัญการ์ดโลก (${STATE.world.length}): ${idxW}`);
+    if (idxC) parts.push(`สารบัญตัวละคร (${STATE.characters.length}): ${idxC}`);
+  } else {
+    if (has('world') && ctx.world.length) parts.push('=== ไฟล์เซตติ้งโลก ===\n' + fmtW(ctx.world));
+    if (has('character') && ctx.characters.length) parts.push('=== ไฟล์ทะเบียนตัวละคร ===\n' + fmtC(ctx.characters));
+    if (has('research')) {
+      const eras = [...new Set(ctx.world.map(w => w.era).filter(Boolean))];
+      if (eras.length) parts.push('ช่วงยุคสมัยในเรื่อง: ' + eras.join(', '));
+    }
+    if (has('plot')) {
+      if (ctx.notes.length) parts.push('=== ไฟล์ปมและโครงตอน ===\n' + fmtN(ctx.notes));
+      if (!has('world') && ctx.world.length) parts.push('หัวข้อโลกที่เกี่ยวข้อง: ' + ctx.world.map(w => w.title).join(', '));
+      if (!has('character') && ctx.characters.length) parts.push('ตัวละครที่เกี่ยวข้อง: ' + ctx.characters.map(c => c.name).join(', '));
+    }
+    if (has('editor') && !has('character') && ctx.characters.length) {
+      parts.push('ตัวละครในฉาก: ' + ctx.characters.map(c => `${c.name}(${c.role || '-'})`).join(', '));
+    }
   }
 
-  return {
-    text: parts.join('\n\n'),
-    badge: `โลก ${ctx.world.length} • ตัวละคร ${ctx.characters.length}`
-  };
+  return { text: parts.join('\n\n'), badge: `โลก ${ctx.world.length} • ตัวละคร ${ctx.characters.length}` };
 }
 
 function buildRecentHistory(maxUserTurns = 3) {
@@ -924,7 +945,7 @@ function buildRecentHistory(maxUserTurns = 3) {
       if (cur) turns.push(cur);
       cur = { user: m.text, replies: [] };
     } else if (m.role === 'assistant' && cur && !m.isError) {
-      const snippet = m.text.length > 420 ? m.text.slice(0, 420) + '...' : m.text;
+      const snippet = m.text.length > 380 ? m.text.slice(0, 380) + '...' : m.text;
       cur.replies.push(`[${m.agentName}]: ${snippet}`);
     }
   }
@@ -952,10 +973,12 @@ function renderTeam() {
   $('teamStrip').innerHTML = AGENTS.map(a => {
     const attending = STATE.attending.has(a.id);
     const active = isSolo && STATE.activeSoloAgent === a.id;
-    const working = STATE.workingAgentId === a.id;
-    const prov = PROVIDER_LABELS[getSeatProvider(a.id)] || 'ออโต้';
+    const working = STATE.workingSet.has(a.id);
+    const p = getSeatProvider(a.id);
+    const cooling = isCooling(p);
+    const provText = cooling ? `${PROVIDER_LABELS[p]} (พัก)` : (PROVIDER_LABELS[p] || 'ออโต้');
     const statusText = working
-      ? (STATE.roomMode === 'fast_room' ? 'กำลังประชุม...' : 'กำลังตอบ...')
+      ? 'กำลังตอบ...'
       : (!isSolo && !attending ? 'พักการประชุม' : a.role);
 
     return `
@@ -964,20 +987,28 @@ function renderTeam() {
         <div class="agent-info">
           <div class="agent-name">${a.id === 'manager' && !isSolo ? '★ ' : ''}${a.name}</div>
           <div class="agent-role">${statusText}</div>
-          <span class="agent-engine">${prov}</span>
+          <span class="agent-engine ${cooling ? 'cooling' : ''}">${provText}</span>
         </div>
       </div>
     `;
   }).join('');
 
+  const skips = getActiveSkips();
+  if (skips.length) {
+    const names = skips.map(k => PROVIDER_LABELS[k] || k).join(', ');
+    $('cooldownBadgeWrap').innerHTML = `<button class="cooldown-pill" onclick="clearCooldowns()">พักชั่วคราว: ${esc(names)} • แตะลองใหม่</button>`;
+  } else {
+    $('cooldownBadgeWrap').innerHTML = '';
+  }
+
   if (isSolo) {
     const cur = getAgent(STATE.activeSoloAgent);
     $('teamHintText').textContent = `โหมดคุยเดี่ยว: แตะการ์ดเพื่อเลือกคนคุย 1 ต่อ 1`;
-    $('teamCountText').textContent = `กำลังคุยกับ ${cur.name}`;
+    $('teamCountText').textContent = `คุยกับ ${cur.name}`;
     $('promptChips').innerHTML = cur.chips.map(c => `<button class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
   } else {
     const attendList = AGENTS.filter(a => STATE.attending.has(a.id));
-    $('teamHintText').textContent = `แตะการ์ดเพื่อเชิญ/พักคนเข้าประชุม (ฝ่ายผู้จัดการอยู่หัวโต๊ะทุกครั้ง)`;
+    $('teamHintText').textContent = `แตะการ์ดเพื่อเชิญ/พักคนเข้าประชุม`;
     $('teamCountText').textContent = `เข้าประชุม ${attendList.length}/${AGENTS.length} คน`;
     $('promptChips').innerHTML = AGENTS[0].chips.map(c => `<button class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
   }
@@ -996,22 +1027,21 @@ function renderChat() {
   if (STATE.messages.length === 0) {
     html += `<div class="empty-studio">
       <div class="hanko" style="margin:0 auto 10px;width:44px;height:44px;font-size:21px;">議</div>
-      <h3>ห้องประชุมเขียนบทเปิดแล้วครับ</h3>
-      <p style="font-size:13.5px;">พิมพ์พล็อต ปม หรือฉากที่คิดค้างไว้เพียงข้อความเดียว ฝ่ายที่เลือกจะช่วยกันถกตามไฟล์ที่ตัวเองดูแล แล้ว <b>ฝ่ายผู้จัดการ</b> จะสรุปมติและบอกก้าวถัดไปให้จบในหน้าเดียว</p>
+      <h3>ห้องประชุมหลายสมองพร้อมแล้วครับ</h3>
+      <p style="font-size:13.5px;">โหมด <b>ประชุม 3 สมอง</b> จะยิงคำขอไปหา <b>Gemini / Groq / OpenRouter</b> พร้อมกันทีเดียวเพื่อให้ความเห็นหลากหลายและตอบไว แล้วให้ <b>ฝ่ายผู้จัดการ</b> สรุปมติปิดท้ายครับ</p>
     </div>`;
   } else {
     html += STATE.messages.map((m, idx) => {
-      if (m.role === 'divider') {
-        return `<div class="round-divider">${esc(m.text)}</div>`;
-      }
-      if (m.role === 'user') {
-        return `<div class="msg user">${esc(m.text).replace(/\n/g, '<br>')}</div>`;
-      }
+      if (m.role === 'divider') return `<div class="round-divider">${esc(m.text)}</div>`;
+      if (m.role === 'user') return `<div class="msg user">${esc(m.text).replace(/\n/g, '<br>')}</div>`;
+
       const ag = getAgent(m.agentId || 'manager');
       const isMgr = ag.id === 'manager' && !m.isError;
-      const saveWorldBtn = `<button class="mini-btn ${ag.id === 'world' ? 'primary' : ''}" data-act="toWorld" data-idx="${idx}">+ เข้าไฟล์โลก</button>`;
-      const saveCharBtn = `<button class="mini-btn ${ag.id === 'character' ? 'primary' : ''}" data-act="toChar" data-idx="${idx}">+ เข้าตัวละคร</button>`;
-      const saveNoteBtn = `<button class="mini-btn ${ag.id === 'plot' || ag.id === 'manager' || ag.id === 'research' ? 'primary' : ''}" data-act="toNote" data-idx="${idx}">+ เข้าแกน/ปม</button>`;
+      const metaRight = [
+        m.providerUsed || '',
+        m.fallbackUsed ? '(สำรอง)' : '',
+        m.latencyMs ? formatLatency(m.latencyMs) : ''
+      ].filter(Boolean).join(' • ');
 
       return `<div class="msg ai ${isMgr ? 'is-manager' : ''} ${m.isError ? 'is-error' : ''}" style="--role-color:${ag.color}">
         <div class="msg-head">
@@ -1020,12 +1050,14 @@ function renderChat() {
             ${esc(m.agentName || ag.name)}
             ${m.ctxInfo ? `<span style="font-weight:400;color:var(--text-muted)">• ${esc(m.ctxInfo)}</span>` : ''}
           </span>
-          <span>${esc(m.providerUsed || '')}${m.fallbackUsed ? ' (สำรอง)' : ''}</span>
+          <span>${esc(metaRight)}</span>
         </div>
         <div class="msg-body">${formatMd(m.text)}</div>
         ${m.isError ? '' : `<div class="msg-actions">
           <button class="mini-btn" data-act="copy" data-idx="${idx}">คัดลอก</button>
-          ${saveWorldBtn}${saveCharBtn}${saveNoteBtn}
+          <button class="mini-btn ${ag.id === 'world' ? 'primary' : ''}" data-act="toWorld" data-idx="${idx}">+ เข้าไฟล์โลก</button>
+          <button class="mini-btn ${ag.id === 'character' ? 'primary' : ''}" data-act="toChar" data-idx="${idx}">+ เข้าตัวละคร</button>
+          <button class="mini-btn ${ag.id === 'plot' || ag.id === 'manager' || ag.id === 'research' ? 'primary' : ''}" data-act="toNote" data-idx="${idx}">+ เข้าแกน/ปม</button>
         </div>`}
       </div>`;
     }).join('');
@@ -1122,11 +1154,11 @@ function renderAll() {
   updateContextPill();
 }
 
-/* ---------- Meeting Engine ---------- */
-function parseRoomReply(raw) {
-  const regex = /\[\[?ROLE:\s*(manager|world|character|research|plot|editor)\s*\]\]?/gi;
+/* ---------- Meeting Engines ---------- */
+function parseRoomReply(raw, fallbackAgentId = 'manager') {
+  const regex = /\*{0,2}\[\[?ROLE:\s*(manager|world|character|research|plot|editor)\s*\]\]?\*{0,2}/gi;
   const matches = [...String(raw || '').matchAll(regex)];
-  if (matches.length === 0) return [{ agentId: 'manager', text: String(raw || '').trim() }];
+  if (matches.length === 0) return [{ agentId: fallbackAgentId, text: String(raw || '').trim() }];
 
   const out = [];
   for (let i = 0; i < matches.length; i++) {
@@ -1141,7 +1173,7 @@ function parseRoomReply(raw) {
       .trim();
     if (body) out.push({ agentId, text: body });
   }
-  return out.length ? out : [{ agentId: 'manager', text: String(raw || '').trim() }];
+  return out.length ? out : [{ agentId: fallbackAgentId, text: String(raw || '').trim() }];
 }
 
 function setSendBtnState(mode) {
@@ -1161,55 +1193,211 @@ function setSendBtnState(mode) {
   }
 }
 
+function groupByFamily(specialists) {
+  const buckets = { gemini: [], groq: [], openrouter: [], other: [] };
+  specialists.forEach(a => {
+    const p = getSeatProvider(a.id);
+    if (p === 'gemini' || p === 'gemini_backup') buckets.gemini.push(a);
+    else if (p === 'groq') buckets.groq.push(a);
+    else if (p === 'openrouter_free' || p === 'openrouter_pro') buckets.openrouter.push(a);
+    else buckets.other.push(a);
+  });
+
+  const groups = [];
+  if (buckets.gemini.length) {
+    const wantsPrimary = buckets.gemini.some(a => getSeatProvider(a.id) === 'gemini');
+    const provider = (wantsPrimary && !isCooling('gemini')) ? 'gemini' : 'gemini_backup';
+    groups.push({ provider, agents: buckets.gemini });
+  }
+  if (buckets.groq.length) {
+    groups.push({ provider: 'groq', agents: buckets.groq });
+  }
+  if (buckets.openrouter.length) {
+    const wantsPro = buckets.openrouter.some(a => getSeatProvider(a.id) === 'openrouter_pro');
+    groups.push({ provider: wantsPro ? 'openrouter_pro' : 'openrouter_free', agents: buckets.openrouter });
+  }
+  if (buckets.other.length) {
+    groups.push({ provider: 'auto', agents: buckets.other });
+  }
+  return groups;
+}
+
+async function runHybridRoom(text, recent) {
+  const specialists = AGENTS.filter(a => STATE.attending.has(a.id) && a.id !== 'manager');
+  const manager = getAgent('manager');
+  const groups = groupByFamily(specialists);
+
+  STATE.messages.push({
+    role: 'divider',
+    text: `ประชุม 3 สมอง • ยิงพร้อมกัน ${groups.length} ทีม → ผู้จัดการสรุป`
+  });
+  renderChat();
+
+  const reportByRole = {};
+  const tasks = groups.map(async g => {
+    g.agents.forEach(a => STATE.workingSet.add(a.id));
+    renderTeam();
+
+    const agentIds = g.agents.map(a => a.id);
+    const ctx = buildGroupContext(agentIds, text);
+    let sysPrompt;
+
+    if (g.agents.length === 1) {
+      sysPrompt = `${g.agents[0].systemPrompt}\n\n(ตอบกระชับ 3-5 บรรทัด ในมุมของไฟล์ที่ดูแล)` +
+        (ctx.text ? `\n\n--- ข้อมูลจากไฟล์ ---\n${ctx.text}` : '');
+    } else {
+      const guide = g.agents.map(a => `- [[ROLE:${a.id}]] = ${a.name} (${a.role})\n  ${a.systemPrompt}`).join('\n');
+      sysPrompt = `คุณกำลังนั่งประชุมเขียนบทนิยายและรับผิดชอบ ${g.agents.length} ฝ่ายนี้พร้อมกัน
+ให้ตอบแยกแต่ละฝ่ายโดยขึ้นต้นด้วยแท็กรูปแบบนี้เป๊ะๆ (ไม่ต้องใส่สัญลักษณ์อื่นครอบ):
+${guide}
+
+กติกา: แต่ละฝ่ายตอบกระชับ 2-4 บรรทัด ตรงหน้าที่ไฟล์ตัวเอง ไม่ต้องสรุปรวมแทนผู้จัดการ` +
+        (ctx.text ? `\n\n--- ข้อมูลจากไฟล์ ---\n${ctx.text}` : '');
+    }
+
+    try {
+      const res = await callAgentOnce(
+        g.agents[0].id,
+        [{ role: 'system', content: sysPrompt }, ...recent.slice(-2), { role: 'user', content: text }],
+        g.provider
+      );
+      const sections = g.agents.length === 1
+        ? [{ agentId: g.agents[0].id, text: (res.reply || '').trim() }]
+        : parseRoomReply(res.reply || '', g.agents[0].id);
+
+      sections.forEach(sec => {
+        const ag = getAgent(sec.agentId);
+        reportByRole[ag.id] = `[${ag.name}]: ${sec.text.length > 520 ? sec.text.slice(0, 520) + '...' : sec.text}`;
+        STATE.messages.push({
+          role: 'assistant',
+          agentId: ag.id,
+          agentName: ag.name,
+          text: sec.text || '(ไม่มีข้อความ)',
+          providerUsed: res.providerUsed || 'AI',
+          fallbackUsed: !!res.fallbackUsed,
+          latencyMs: res.latencyMs,
+          ctxInfo: ctx.badge
+        });
+      });
+    } catch (err) {
+      g.agents.forEach(ag => {
+        STATE.messages.push({
+          role: 'assistant',
+          agentId: ag.id,
+          agentName: ag.name,
+          text: '⚠️ ' + ag.name + ' ตอบไม่สำเร็จ: ' + err.message,
+          providerUsed: 'Error',
+          isError: true
+        });
+      });
+    } finally {
+      g.agents.forEach(a => STATE.workingSet.delete(a.id));
+      renderTeam();
+      renderChat();
+    }
+  });
+
+  await Promise.allSettled(tasks);
+
+  if (STATE.abortMeeting) {
+    STATE.messages.push({ role: 'divider', text: 'หยุดก่อนฝ่ายผู้จัดการสรุป' });
+    return;
+  }
+
+  // Manager closes the meeting using every specialist's report
+  STATE.workingSet.add('manager');
+  renderTeam();
+  const orderedReports = AGENTS
+    .filter(a => a.id !== 'manager' && reportByRole[a.id])
+    .map(a => reportByRole[a.id]);
+
+  const mgrCtx = buildGroupContext(['manager'], text);
+  const mgrSys = manager.systemPrompt +
+    (mgrCtx.text ? `\n\n--- ข้อมูลภาพรวมจากไฟล์ ---\n${mgrCtx.text}` : '') +
+    `\n\n--- ความเห็นจากทีมแต่ละฝ่ายรอบนี้ ---\n${orderedReports.join('\n\n') || '(ไม่มีรายงานจากฝ่ายย่อย)'}`;
+
+  try {
+    const res = await callAgentOnce(
+      'manager',
+      [
+        { role: 'system', content: mgrSys },
+        ...recent.slice(-2),
+        { role: 'user', content: `โจทย์: ${text}\n\nกรุณาสรุปมติที่ประชุม ชี้จุดที่ฝ่ายต่างๆ แนะนำต่างกันหรือควรเชื่อมกัน บอกไฟล์ที่ควรอัปเดต และปิดด้วยคำถามตัดสินใจ 1 ข้อ` }
+      ],
+      getSeatProvider('manager')
+    );
+    STATE.messages.push({
+      role: 'assistant',
+      agentId: 'manager',
+      agentName: manager.name,
+      text: res.reply || '(ไม่ได้รับข้อความสรุป)',
+      providerUsed: res.providerUsed || 'AI',
+      fallbackUsed: !!res.fallbackUsed,
+      latencyMs: res.latencyMs,
+      ctxInfo: `สรุปจาก ${orderedReports.length} ฝ่าย`
+    });
+  } catch (err) {
+    STATE.messages.push({
+      role: 'assistant',
+      agentId: 'manager',
+      agentName: manager.name,
+      text: '⚠️ ฝ่ายผู้จัดการสรุปไม่สำเร็จ: ' + err.message,
+      providerUsed: 'Error',
+      isError: true
+    });
+  } finally {
+    STATE.workingSet.delete('manager');
+  }
+}
+
 async function runFastRoom(text, recent) {
   const attendees = AGENTS.filter(a => STATE.attending.has(a.id) && a.id !== 'manager');
-  const ctx = buildRoleContext('manager', text);
+  const ctx = buildGroupContext(['manager'], text);
   const manager = getAgent('manager');
-  STATE.workingAgentId = 'manager';
+  STATE.workingSet.add('manager');
   renderTeam();
 
   const roleGuide = attendees.map(a => `- [[ROLE:${a.id}]] = ${a.name} (${a.role})`).join('\n');
-  const sysPrompt = `คุณกำลังจำลอง "ห้องประชุมทีมเขียนบทนิยายอิงประวัติศาสตร์-ทะลุมิติ" ที่มีผู้เชี่ยวชาญแต่ละฝ่ายทำงานร่วมกันในข้อความเดียว
-ให้ตอบแยกตามบทบาท โดยขึ้นต้นแต่ละส่วนด้วยแท็กรูปแบบนี้เป๊ะๆ (ไม่ต้องใส่เครื่องหมายอื่นครอบแท็ก):
+  const sysPrompt = `คุณกำลังจำลอง "ห้องประชุมทีมเขียนบทนิยายอิงประวัติศาสตร์-ทะลุมิติ"
+ให้ตอบแยกตามบทบาท โดยขึ้นต้นแต่ละส่วนด้วยแท็กรูปแบบนี้เป๊ะๆ (ไม่ต้องใส่สัญลักษณ์อื่นครอบแท็ก):
 ${roleGuide}
-- [[ROLE:manager]] = ฝ่ายผู้จัดการ (หัวโต๊ะ สรุปมติของทีม ชี้จุดขัดแย้งระหว่างฝ่าย ระบุไฟล์ที่ควรอัปเดต และถามผู้เขียน 1 ข้อเพื่อให้ตัดสินใจต่อ)
+- [[ROLE:manager]] = ฝ่ายผู้จัดการ (หัวโต๊ะ สรุปมติ ชี้จุดขัดแย้ง ระบุไฟล์ที่ควรอัปเดต และถาม 1 คำถามตัดสินใจ)
 
-กติกาสำคัญ:
-- แต่ละฝ่ายย่อยตอบกระชับ ตรงจุดตามหน้าที่ของไฟล์ตัวเอง (ประมาณ 2-5 บรรทัดต่อฝ่าย) และต่อยอดหรือแย้งกันได้เหมือนทีมคนจริงนั่งคุยกัน
-- ฝ่ายผู้จัดการต้องอ้างอิงความเห็นของแต่ละฝ่ายข้างบน แล้วสรุปเป็นคำแนะนำที่ใช้ลงมือเขียนได้จริง
-- ห้ามเขียนทับสำนวนเอกลักษณ์ของผู้เขียนทั้งหมด
-- ตอบภาษาไทยสละสลวย อ่านง่าย` + (ctx.text ? `\n\n--- ข้อมูลจากไฟล์ฐานข้อมูลของนิยาย ---\n${ctx.text}` : '');
+กติกา: แต่ละฝ่ายย่อยตอบกระชับ 2-4 บรรทัดตามหน้าที่ไฟล์ตัวเอง ฝ่ายผู้จัดการสรุปปิดท้ายอย่างเป็นรูปธรรม` +
+    (ctx.text ? `\n\n--- ข้อมูลจากไฟล์ฐานข้อมูล ---\n${ctx.text}` : '');
 
-  STATE.messages.push({ role: 'divider', text: `ประชุมรวม • ${attendees.length + 1} ฝ่าย (ใช้ 1 คำขอ)` });
+  STATE.messages.push({ role: 'divider', text: `ประชุมรวมเร็วสุด • ${attendees.length + 1} ฝ่าย (ใช้ 1 คำขอ)` });
   renderChat();
 
-  const res = await callAgentWithFailover(
-    manager,
-    [{ role: 'system', content: sysPrompt }, ...recent, { role: 'user', content: text }],
-    getSeatProvider('manager')
-  );
-
-  const sections = parseRoomReply(res.reply || '');
-  sections.forEach(sec => {
-    const ag = getAgent(sec.agentId);
-    STATE.messages.push({
-      role: 'assistant',
-      agentId: ag.id,
-      agentName: ag.name,
-      text: sec.text,
-      providerUsed: res.providerUsed || 'AI',
-      fallbackUsed: !!res.fallbackUsed,
-      ctxInfo: ag.id === 'manager' ? ctx.badge : ''
+  try {
+    const res = await callAgentOnce(
+      'manager',
+      [{ role: 'system', content: sysPrompt }, ...recent, { role: 'user', content: text }],
+      getSeatProvider('manager')
+    );
+    const sections = parseRoomReply(res.reply || '', 'manager');
+    sections.forEach((sec, idx) => {
+      const ag = getAgent(sec.agentId);
+      STATE.messages.push({
+        role: 'assistant',
+        agentId: ag.id,
+        agentName: ag.name,
+        text: sec.text,
+        providerUsed: res.providerUsed || 'AI',
+        fallbackUsed: !!res.fallbackUsed,
+        latencyMs: idx === sections.length - 1 ? res.latencyMs : 0,
+        ctxInfo: ag.id === 'manager' ? ctx.badge : ''
+      });
     });
-  });
+  } finally {
+    STATE.workingSet.delete('manager');
+  }
 }
 
 async function runMultiRoom(text, recent) {
   const specialists = AGENTS.filter(a => STATE.attending.has(a.id) && a.id !== 'manager');
   const manager = getAgent('manager');
-  const total = specialists.length + 1;
-
-  STATE.messages.push({ role: 'divider', text: `ประชุมจริงแบบแยกคน • ${total} ฝ่ายคุยต่อกัน` });
+  STATE.messages.push({ role: 'divider', text: `ประชุมจริงแบบแยกคน • ${specialists.length + 1} ฝ่ายคุยต่อกัน` });
   renderChat();
 
   const transcript = [];
@@ -1219,26 +1407,26 @@ async function runMultiRoom(text, recent) {
       STATE.messages.push({ role: 'divider', text: 'หยุดการประชุมกลางคันโดยผู้เขียน' });
       return;
     }
-    STATE.workingAgentId = ag.id;
+    STATE.workingSet.add(ag.id);
     renderTeam();
 
-    const ctx = buildRoleContext(ag.id, text);
+    const ctx = buildGroupContext([ag.id], text);
     const priorNotes = transcript.length
-      ? `\n\n--- ความเห็นของเพื่อนร่วมทีมที่เพิ่งพูดไปในรอบนี้ ---\n${transcript.join('\n\n')}`
+      ? `\n\n--- ความเห็นของเพื่อนร่วมทีมก่อนหน้า ---\n${transcript.join('\n\n')}`
       : '';
 
-    const sysPrompt = `${ag.systemPrompt}\n\n(บริบท: คุณกำลังนั่งอยู่ในห้องประชุมเขียนบทนิยาย ตอบกระชับ 3-6 บรรทัด ในมุมของไฟล์ที่ตัวเองรับผิดชอบ และสามารถเห็นด้วยหรือแย้งความเห็นเพื่อนร่วมทีมก่อนหน้าได้)` +
+    const sysPrompt = `${ag.systemPrompt}\n\n(บริบท: คุยต่อกันในห้องประชุม สามารถเห็นด้วยหรือแย้งเพื่อนได้ กระชับ 3-5 บรรทัด)` +
       (ctx.text ? `\n\n--- ข้อมูลจากไฟล์ของคุณ ---\n${ctx.text}` : '') +
       priorNotes;
 
     try {
-      const res = await callAgentWithFailover(
-        ag,
+      const res = await callAgentOnce(
+        ag.id,
         [{ role: 'system', content: sysPrompt }, ...recent.slice(-2), { role: 'user', content: text }],
         getSeatProvider(ag.id)
       );
       const replyText = res.reply || '(ไม่ได้รับข้อความตอบกลับ)';
-      transcript.push(`[${ag.name}]: ${replyText.length > 650 ? replyText.slice(0, 650) + '...' : replyText}`);
+      transcript.push(`[${ag.name}]: ${replyText.length > 560 ? replyText.slice(0, 560) + '...' : replyText}`);
       STATE.messages.push({
         role: 'assistant',
         agentId: ag.id,
@@ -1246,6 +1434,7 @@ async function runMultiRoom(text, recent) {
         text: replyText,
         providerUsed: res.providerUsed || 'AI',
         fallbackUsed: !!res.fallbackUsed,
+        latencyMs: res.latencyMs,
         ctxInfo: ctx.badge
       });
     } catch (err) {
@@ -1257,8 +1446,11 @@ async function runMultiRoom(text, recent) {
         providerUsed: 'Error',
         isError: true
       });
+    } finally {
+      STATE.workingSet.delete(ag.id);
+      renderTeam();
+      renderChat();
     }
-    renderChat();
   }
 
   if (STATE.abortMeeting) {
@@ -1266,18 +1458,21 @@ async function runMultiRoom(text, recent) {
     return;
   }
 
-  // Manager closes the meeting
-  STATE.workingAgentId = 'manager';
+  STATE.workingSet.add('manager');
   renderTeam();
-  const mgrCtx = buildRoleContext('manager', text);
-  const mgrSys = `${manager.systemPrompt}` +
+  const mgrCtx = buildGroupContext(['manager'], text);
+  const mgrSys = manager.systemPrompt +
     (mgrCtx.text ? `\n\n--- ข้อมูลภาพรวมจากไฟล์ ---\n${mgrCtx.text}` : '') +
-    `\n\n--- รายงานจากทุกฝ่ายในห้องประชุมรอบนี้ ---\n${transcript.join('\n\n') || '(ยังไม่มีรายงาน)'}`;
+    `\n\n--- รายงานจากทุกฝ่ายรอบนี้ ---\n${transcript.join('\n\n') || '(ยังไม่มีรายงาน)'}`;
 
   try {
-    const res = await callAgentWithFailover(
-      manager,
-      [{ role: 'system', content: mgrSys }, ...recent.slice(-2), { role: 'user', content: `โจทย์ที่ผู้เขียนโยนเข้าห้องประชุม: ${text}\n\nกรุณาสรุปมติที่ประชุม ชี้จุดขัดแย้งระหว่างฝ่าย และแนะนำก้าวถัดไปให้ผู้เขียนตัดสินใจ` }],
+    const res = await callAgentOnce(
+      'manager',
+      [
+        { role: 'system', content: mgrSys },
+        ...recent.slice(-2),
+        { role: 'user', content: `โจทย์: ${text}\n\nกรุณาสรุปมติที่ประชุม ชี้จุดขัดแย้งระหว่างฝ่าย และแนะนำก้าวถัดไป` }
+      ],
       getSeatProvider('manager')
     );
     STATE.messages.push({
@@ -1287,6 +1482,7 @@ async function runMultiRoom(text, recent) {
       text: res.reply || '(ไม่ได้รับข้อความสรุป)',
       providerUsed: res.providerUsed || 'AI',
       fallbackUsed: !!res.fallbackUsed,
+      latencyMs: res.latencyMs,
       ctxInfo: `สรุปจาก ${specialists.length} ฝ่าย`
     });
   } catch (err) {
@@ -1298,37 +1494,44 @@ async function runMultiRoom(text, recent) {
       providerUsed: 'Error',
       isError: true
     });
+  } finally {
+    STATE.workingSet.delete('manager');
   }
 }
 
 async function runSolo(text, recent) {
   const ag = getAgent(STATE.activeSoloAgent);
-  STATE.workingAgentId = ag.id;
+  STATE.workingSet.add(ag.id);
   renderTeam();
-  const ctx = buildRoleContext(ag.id, text);
+  const ctx = buildGroupContext([ag.id], text);
   const sysPrompt = ag.systemPrompt + (ctx.text ? `\n\n--- ข้อมูลจากไฟล์ ---\n${ctx.text}` : '');
 
-  const res = await callAgentWithFailover(
-    ag,
-    [{ role: 'system', content: sysPrompt }, ...recent, { role: 'user', content: text }],
-    getSeatProvider(ag.id)
-  );
-  STATE.messages.push({
-    role: 'assistant',
-    agentId: ag.id,
-    agentName: ag.name,
-    text: res.reply || '(ไม่ได้รับข้อความตอบกลับ)',
-    providerUsed: res.providerUsed || 'AI',
-    fallbackUsed: !!res.fallbackUsed,
-    ctxInfo: ctx.badge
-  });
+  try {
+    const res = await callAgentOnce(
+      ag.id,
+      [{ role: 'system', content: sysPrompt }, ...recent, { role: 'user', content: text }],
+      getSeatProvider(ag.id)
+    );
+    STATE.messages.push({
+      role: 'assistant',
+      agentId: ag.id,
+      agentName: ag.name,
+      text: res.reply || '(ไม่ได้รับข้อความตอบกลับ)',
+      providerUsed: res.providerUsed || 'AI',
+      fallbackUsed: !!res.fallbackUsed,
+      latencyMs: res.latencyMs,
+      ctxInfo: ctx.badge
+    });
+  } finally {
+    STATE.workingSet.delete(ag.id);
+  }
 }
 
 async function sendChat() {
   if (STATE.busy) {
-    if (STATE.roomMode === 'multi_room') {
+    if (STATE.roomMode === 'multi_room' || STATE.roomMode === 'hybrid_room') {
       STATE.abortMeeting = true;
-      toast('กำลังหยุดหลังฝ่ายปัจจุบันตอบจบ...');
+      toast('กำลังหยุดก่อนขั้นถัดไป...');
     }
     return;
   }
@@ -1343,11 +1546,12 @@ async function sendChat() {
   input.style.height = 'auto';
   STATE.busy = true;
   STATE.abortMeeting = false;
-  setSendBtnState(STATE.roomMode === 'multi_room' ? 'stop' : 'busy');
+  setSendBtnState(STATE.roomMode === 'multi_room' || STATE.roomMode === 'hybrid_room' ? 'stop' : 'busy');
   renderChat();
 
   try {
-    if (STATE.roomMode === 'fast_room') await runFastRoom(text, recent);
+    if (STATE.roomMode === 'hybrid_room') await runHybridRoom(text, recent);
+    else if (STATE.roomMode === 'fast_room') await runFastRoom(text, recent);
     else if (STATE.roomMode === 'multi_room') await runMultiRoom(text, recent);
     else await runSolo(text, recent);
   } catch (err) {
@@ -1362,7 +1566,7 @@ async function sendChat() {
   } finally {
     STATE.busy = false;
     STATE.abortMeeting = false;
-    STATE.workingAgentId = null;
+    STATE.workingSet.clear();
     setSendBtnState('idle');
     renderTeam();
     renderChat();
@@ -1391,7 +1595,7 @@ function openWorldModal(item = null, prefillContent = '') {
       </div>
       <div class="field"><label>ยุคสมัย / ช่วงเวลา</label><input id="f_w_era" value="${esc(w.era)}" placeholder="เช่น ปี 1680, ภาค 1"></div>
     </div>
-    <div class="field"><label>คีย์เวิร์ด (คั่นด้วยลูกน้ำ เพื่อแนบอัตโนมัติแม่นขึ้น)</label><input id="f_w_tags" value="${esc(w.tags)}" placeholder="เช่น วังหลวง, ภาษี, ราชวงศ์"></div>
+    <div class="field"><label>คีย์เวิร์ด (คั่นด้วยลูกน้ำ)</label><input id="f_w_tags" value="${esc(w.tags)}" placeholder="เช่น วังหลวง, ภาษี, ราชวงศ์"></div>
     <div class="field"><label>รายละเอียด</label><textarea id="f_w_content">${esc(w.content)}</textarea></div>
     <label class="check-row"><input type="checkbox" id="f_w_pin" ${w.pinned ? 'checked' : ''}> 📌 ปักหมุด (ส่งให้ฝ่ายดูแลโลกจำทุกครั้ง)</label>
     <div class="modal-foot">
@@ -1441,10 +1645,10 @@ function openCharModal(item = null, prefillDetails = '') {
     </div>
     <div class="row-2">
       <div class="field"><label>ชื่อตัวละคร *</label><input id="f_c_name" value="${esc(c.name)}" placeholder="ชื่อหลัก"></div>
-      <div class="field"><label>ฉายา / ชื่อรอง / ตำแหน่ง</label><input id="f_c_alias" value="${esc(c.alias)}" placeholder="ช่วยให้จับชื่อได้แม่น"></div>
+      <div class="field"><label>ฉายา / ชื่อรอง / ตำแหน่ง</label><input id="f_c_alias" value="${esc(c.alias)}"></div>
     </div>
     <div class="row-2">
-      <div class="field"><label>ฝ่าย / สังกัด / ตระกูล</label><input id="f_c_faction" value="${esc(c.faction)}" placeholder="เช่น ฝ่ายขุนนางเก่า, กองทัพเหนือ"></div>
+      <div class="field"><label>ฝ่าย / สังกัด / ตระกูล</label><input id="f_c_faction" value="${esc(c.faction)}"></div>
       <div class="field"><label>สถานะล่าสุด</label>
         <select id="f_c_status">
           ${['ยังมีชีวิต/ปกติ','บาดเจ็บ/ลำบาก','หายสาบสูญ','เสียชีวิต','ยังไม่เปิดตัว'].map(s =>
@@ -1452,10 +1656,10 @@ function openCharModal(item = null, prefillDetails = '') {
         </select>
       </div>
     </div>
-    <div class="field"><label>บทบาท</label><input id="f_c_role" value="${esc(c.role)}" placeholder="เช่น พระเอก / ศัตรูภาค 1 / แม่ทัพ"></div>
-    <div class="field"><label>ความสัมพันธ์กับตัวละครอื่น</label><input id="f_c_rel" value="${esc(c.relations)}" placeholder="เช่น ศิษย์พี่ของ..., คู่ปรับลับของ..."></div>
+    <div class="field"><label>บทบาท</label><input id="f_c_role" value="${esc(c.role)}" placeholder="เช่น พระเอก / ศัตรูภาค 1"></div>
+    <div class="field"><label>ความสัมพันธ์กับตัวละครอื่น</label><input id="f_c_rel" value="${esc(c.relations)}"></div>
     <div class="field"><label>นิสัย ปมในใจ ความสามารถ และเหตุการณ์ล่าสุด</label><textarea id="f_c_details">${esc(c.details)}</textarea></div>
-    <label class="check-row"><input type="checkbox" id="f_c_pin" ${c.pinned ? 'checked' : ''}> 📌 ปักหมุด (ตัวละครหลักที่ให้ฝ่ายตัวละครจำตลอด)</label>
+    <label class="check-row"><input type="checkbox" id="f_c_pin" ${c.pinned ? 'checked' : ''}> 📌 ปักหมุด (ส่งให้ฝ่ายตัวละครจำตลอด)</label>
     <div class="modal-foot">
       ${isEdit ? `<button class="danger-btn" id="btnDelChar">ลบ</button>` : ''}
       <button class="primary-btn" id="btnSaveCharModal">บันทึก</button>
@@ -1504,7 +1708,7 @@ function openNoteModal(item = null, prefillContent = '') {
       <button class="mini-btn" onclick="closeModal()">ปิด</button>
     </div>
     <div class="row-2">
-      <div class="field"><label>หัวข้อ *</label><input id="f_n_title" value="${esc(n.title)}" placeholder="เช่น ปมการลอบสังหารภาค 1"></div>
+      <div class="field"><label>หัวข้อ *</label><input id="f_n_title" value="${esc(n.title)}"></div>
       <div class="field"><label>หมวด</label>
         <select id="f_n_cat">
           ${['ปมเรื่อง','โครงตอน','ข้อมูลประวัติศาสตร์','ไอเดียฉาก','มติที่ประชุม'].map(s =>
@@ -1562,7 +1766,6 @@ function openContextPickerModal() {
       <div class="modal-title">เลือกการ์ดแนบเฉพาะฉากนี้</div>
       <button class="mini-btn" onclick="closeModal()">เสร็จสิ้น</button>
     </div>
-    <p style="font-size:12.5px;color:var(--text-muted);margin-top:0;">ติ๊กเลือกเฉพาะโลกและตัวละครที่อยู่ในฉากนี้ เพื่อคุมบริบทให้แม่นและประหยัดโควตา</p>
     <h4 style="margin:10px 0 6px;">เซตติ้งโลก</h4>${wHtml}
     <h4 style="margin:12px 0 6px;">ตัวละคร</h4>${cHtml}
   `);
@@ -1585,8 +1788,8 @@ function openContextPickerModal() {
 
 function openSettingsModal() {
   const p = STATE.providers;
-  const provOpts = cur => ['auto','gemini','openrouter_free','groq','openrouter_pro'].map(k =>
-    `<option value="${k}" ${cur === k ? 'selected' : ''}>${k === 'auto' ? '⚡ ออโต้ฟรี' : k === 'gemini' ? 'Gemini ฟรี' : k === 'openrouter_free' ? 'OpenRouter ฟรี' : k === 'groq' ? 'Groq ฟรี' : 'OR โปร (ใช้เครดิต)'}</option>`
+  const provOpts = cur => ['auto','gemini','gemini_backup','openrouter_free','groq','openrouter_pro'].map(k =>
+    `<option value="${k}" ${cur === k ? 'selected' : ''}>${k === 'auto' ? '⚡ ออโต้ฟรี' : k === 'gemini' ? 'Gemini หลัก' : k === 'gemini_backup' ? 'Gemini รอง (ไว)' : k === 'openrouter_free' ? 'OpenRouter ฟรี' : k === 'groq' ? 'Groq ฟรี' : 'OR โปร (ใช้เครดิต)'}</option>`
   ).join('');
 
   const seatRows = AGENTS.map(a => `
@@ -1602,22 +1805,27 @@ function openSettingsModal() {
       <button class="mini-btn" onclick="closeModal()">ปิด</button>
     </div>
     <div class="status-strip">
-      <span class="badge ${p.gemini ? 'accent' : ''}">${p.gemini ? '✓' : '○'} Gemini ฟรี</span>
+      <span class="badge ${p.gemini ? 'accent' : ''}">${p.gemini ? '✓' : '○'} Gemini (หลัก/รอง)</span>
       <span class="badge ${p.openrouter ? 'accent' : ''}">${p.openrouter ? '✓' : '○'} OpenRouter</span>
       <span class="badge ${p.groq ? 'accent' : ''}">${p.groq ? '✓' : '○'} Groq ฟรี</span>
     </div>
     <div class="field"><label>ชื่อนิยาย (แสดงบนหัวแอป)</label><input id="s_title" value="${esc(STATE.config.novelTitle)}"></div>
-    <div class="field"><label>Google Apps Script Web App URL</label><input id="s_url" value="${esc(STATE.url)}" placeholder="https://script.google.com/macros/s/.../exec"></div>
-    <div class="field"><label>APP_PIN (ที่ตั้งไว้ใน Script Properties)</label><input id="s_pin" type="password" value="${esc(STATE.pin)}" placeholder="ใส่รหัส PIN"></div>
+    <div class="field"><label>Google Apps Script Web App URL</label><input id="s_url" value="${esc(STATE.url)}"></div>
+    <div class="field"><label>APP_PIN (ที่ตั้งไว้ใน Script Properties)</label><input id="s_pin" type="password" value="${esc(STATE.pin)}"></div>
 
     <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
-    <div style="font-size:13px;font-weight:600;margin-bottom:4px;">แบ่งเจ้า AI ประจำแต่ละฝ่าย (เฉพาะโหมดประชุมจริง/เดี่ยว)</div>
-    <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:6px;">ถ้าเจ้าไหนติด 429 ระบบจะสลับไปเจ้าสำรองให้อัตโนมัติ ส่วนโหมด "ประชุมรวม 1 ครั้ง" จะใช้เจ้าที่ตั้งให้ <b>ฝ่ายผู้จัดการ</b></div>
+    <div style="font-size:13px;font-weight:600;margin-bottom:4px;">แบ่งโมเดลประจำแต่ละฝ่าย</div>
+    <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:6px;">ถ้าตัวไหนรอคิวนานหรือพัง ระบบจะสลับไป <b>Gemini รอง → Groq → OpenRouter ฟรี</b> ในรอบเดียว และพักตัวที่พังไว้ 5 นาทีอัตโนมัติ</div>
     ${seatRows}
 
     <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
-    <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px;">ชื่อโมเดลแต่ละเจ้า (เปลี่ยนเองได้ตลอดเมื่อมีรุ่นใหม่)</div>
-    <div class="field"><label>Gemini ฟรี (Google AI Studio)</label><input id="s_m_gem" value="${esc(STATE.config.geminiModel)}"></div>
+    <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px;">ชื่อโมเดลแต่ละช่อง (เปลี่ยนเองได้ตลอด)</div>
+    <div class="field"><label>Gemini หลัก (ตัวฉลาดสุด)</label><input id="s_m_gem" value="${esc(STATE.config.geminiModel)}"></div>
+    <div class="field">
+      <label>Gemini รอง (สำรองไว / รับช่วงต่อเมื่อตัวหลักแน่น)</label>
+      <input id="s_m_gem_b" value="${esc(STATE.config.geminiBackupModel)}">
+      <div class="field-hint">ค่าเริ่มต้น: gemini-3.8-flash (ถ้ายังช้าหรือแน่นอยู่ เปลี่ยนเป็น gemini-3.5-flash-lite ได้)</div>
+    </div>
     <div class="field"><label>OpenRouter ฟรี</label><input id="s_m_orf" value="${esc(STATE.config.openrouterFreeModel)}"></div>
     <div class="field"><label>Groq ฟรี</label><input id="s_m_groq" value="${esc(STATE.config.groqModel)}"></div>
     <div class="field"><label>OpenRouter โปร (เฉพาะตอนเลือกใช้เครดิต)</label><input id="s_m_orp" value="${esc(STATE.config.openrouterProModel)}"></div>
@@ -1633,12 +1841,14 @@ function openSettingsModal() {
 
     STATE.config.novelTitle = $('s_title').value.trim() || 'ห้องเขียนบทนิยาย';
     STATE.config.geminiModel = $('s_m_gem').value.trim() || DEFAULT_CONFIG.geminiModel;
+    STATE.config.geminiBackupModel = $('s_m_gem_b').value.trim() || DEFAULT_CONFIG.geminiBackupModel;
     STATE.config.openrouterFreeModel = $('s_m_orf').value.trim() || DEFAULT_CONFIG.openrouterFreeModel;
     STATE.config.groqModel = $('s_m_groq').value.trim() || DEFAULT_CONFIG.groqModel;
     STATE.config.openrouterProModel = $('s_m_orp').value.trim() || DEFAULT_CONFIG.openrouterProModel;
     AGENTS.forEach(a => {
       STATE.config['seat_' + a.id] = $('s_seat_' + a.id).value;
     });
+    STATE.cooldowns = {};
 
     saveLocalCache();
     closeModal();
