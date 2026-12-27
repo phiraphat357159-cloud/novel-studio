@@ -228,6 +228,10 @@
       border: 1px solid var(--role-color, var(--accent));
       color: var(--role-color, var(--accent)); background: var(--bg);
     }
+    .fallback-note {
+      font-size: 11px; color: var(--warn); background: var(--warn-soft);
+      padding: 4px 8px; border-radius: 7px; margin-bottom: 7px; word-break: break-word;
+    }
     .msg-body p { margin: 0 0 8px; }
     .msg-body p:last-child { margin-bottom: 0; }
     .msg-body ul, .msg-body ol { margin: 4px 0 8px; padding-left: 20px; }
@@ -242,6 +246,7 @@
       border-radius: 8px; padding: 4px 9px; font-size: 11.5px; cursor: pointer; font-family: inherit;
     }
     .mini-btn:active { background: var(--bg-soft); }
+    .mini-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .mini-btn.primary { border-color: var(--accent); color: var(--accent); font-weight: 500; }
 
     /* Composer */
@@ -381,6 +386,9 @@
     .field { margin-bottom: 10px; }
     .field label { display: block; font-size: 12.5px; color: var(--text-muted); margin-bottom: 4px; }
     .field-hint { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
+    .field-test-row { display: flex; gap: 6px; align-items: center; }
+    .field-test-row input { flex: 1; min-width: 0; }
+    .test-out { font-size: 11.5px; margin-top: 3px; word-break: break-word; }
     .field input, .field select, .field textarea {
       width: 100%; padding: 9px 11px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--bg); color: var(--text);
@@ -647,6 +655,7 @@ const DEFAULT_CONFIG = {
   openrouterFreeModel: 'openrouter/free',
   groqModel: 'openai/gpt-oss-120b',
   openrouterProModel: 'anthropic/claude-sonnet-4.6',
+  lockManagerGemini: true,
   seat_manager: 'gemini',
   seat_world: 'gemini',
   seat_character: 'groq',
@@ -677,6 +686,7 @@ const STATE = {
   activeSoloAgent: 'manager',
   workingSet: new Set(),
   cooldowns: {},
+  lastManagerCtx: null,
   abortMeeting: false,
   connected: false,
   busy: false,
@@ -702,7 +712,7 @@ function toast(msg) {
   el.textContent = msg;
   el.classList.add('show');
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => el.classList.remove('show'), 2700);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2800);
 }
 function getAgent(id) { return AGENTS.find(a => a.id === id) || AGENTS[0]; }
 function getSeatProvider(id) {
@@ -748,6 +758,11 @@ function normalizeConfig(raw) {
   if (!merged.openrouterFreeModel) merged.openrouterFreeModel = DEFAULT_CONFIG.openrouterFreeModel;
   if (!merged.groqModel) merged.groqModel = DEFAULT_CONFIG.groqModel;
   if (!merged.openrouterProModel) merged.openrouterProModel = DEFAULT_CONFIG.openrouterProModel;
+  if (merged.lockManagerGemini === 'false' || merged.lockManagerGemini === false) {
+    merged.lockManagerGemini = false;
+  } else {
+    merged.lockManagerGemini = true;
+  }
   return merged;
 }
 function formatLatency(ms) {
@@ -802,7 +817,7 @@ function setSyncStatus(mode, text) {
   $('syncText').textContent = text;
 }
 
-/* ---------- Backend API (Single Round-Trip Failover) ---------- */
+/* ---------- Backend API ---------- */
 async function apiCall(payload) {
   if (!STATE.url || !STATE.pin) {
     throw new Error('กรุณาตั้งค่า Web App URL และ PIN ในเมนูตั้งค่าก่อน');
@@ -821,12 +836,13 @@ async function apiCall(payload) {
   return data;
 }
 
-async function callAgentOnce(agentId, apiMessages, preferredProvider) {
+async function callAgentOnce(agentId, apiMessages, preferredProvider, opts = {}) {
   return await apiCall({
     action: 'chat',
     agentId: agentId,
     providerMode: preferredProvider || 'auto',
-    skipProviders: getActiveSkips(),
+    strictFamily: opts.strictFamily || '',
+    skipProviders: opts.ignoreCooldown ? [] : getActiveSkips(),
     models: getModelsPayload(),
     messages: apiMessages
   });
@@ -970,13 +986,18 @@ function updateContextPill() {
 /* ---------- Rendering ---------- */
 function renderTeam() {
   const isSolo = STATE.roomMode === 'solo';
+  const lockGem = STATE.config.lockManagerGemini !== false;
+
   $('teamStrip').innerHTML = AGENTS.map(a => {
     const attending = STATE.attending.has(a.id);
     const active = isSolo && STATE.activeSoloAgent === a.id;
     const working = STATE.workingSet.has(a.id);
     const p = getSeatProvider(a.id);
     const cooling = isCooling(p);
-    const provText = cooling ? `${PROVIDER_LABELS[p]} (พัก)` : (PROVIDER_LABELS[p] || 'ออโต้');
+    const provLabel = (a.id === 'manager' && lockGem && !['gemini', 'gemini_backup'].includes(p))
+      ? 'Gemini (ล็อก)'
+      : (PROVIDER_LABELS[p] || 'ออโต้');
+    const provText = cooling ? `${provLabel} (พัก)` : provLabel;
     const statusText = working
       ? 'กำลังตอบ...'
       : (!isSolo && !attending ? 'พักการประชุม' : a.role);
@@ -1008,7 +1029,9 @@ function renderTeam() {
     $('promptChips').innerHTML = cur.chips.map(c => `<button class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
   } else {
     const attendList = AGENTS.filter(a => STATE.attending.has(a.id));
-    $('teamHintText').textContent = `แตะการ์ดเพื่อเชิญ/พักคนเข้าประชุม`;
+    $('teamHintText').textContent = lockGem
+      ? `ผู้จัดการล็อกเฉพาะ Gemini (หลัก → รอง)`
+      : `แตะการ์ดเพื่อเชิญ/พักคนเข้าประชุม`;
     $('teamCountText').textContent = `เข้าประชุม ${attendList.length}/${AGENTS.length} คน`;
     $('promptChips').innerHTML = AGENTS[0].chips.map(c => `<button class="chip" data-chip="${esc(c)}">${esc(c)}</button>`).join('');
   }
@@ -1028,7 +1051,7 @@ function renderChat() {
     html += `<div class="empty-studio">
       <div class="hanko" style="margin:0 auto 10px;width:44px;height:44px;font-size:21px;">議</div>
       <h3>ห้องประชุมหลายสมองพร้อมแล้วครับ</h3>
-      <p style="font-size:13.5px;">โหมด <b>ประชุม 3 สมอง</b> จะยิงคำขอไปหา <b>Gemini / Groq / OpenRouter</b> พร้อมกันทีเดียวเพื่อให้ความเห็นหลากหลายและตอบไว แล้วให้ <b>ฝ่ายผู้จัดการ</b> สรุปมติปิดท้ายครับ</p>
+      <p style="font-size:13.5px;"><b>ฝ่ายผู้จัดการ</b> ถูกล็อกให้ใช้เฉพาะ <b>Gemini (หลัก → รอง)</b> แล้ว ส่วนฝ่ายย่อยจะแยกยิงพร้อมกันทั้ง Gemini / Groq / OpenRouter เพื่อความหลากหลายและไวขึ้นครับ</p>
     </div>`;
   } else {
     html += STATE.messages.map((m, idx) => {
@@ -1043,6 +1066,19 @@ function renderChat() {
         m.latencyMs ? formatLatency(m.latencyMs) : ''
       ].filter(Boolean).join(' • ');
 
+      const actionsHtml = m.retryManager
+        ? `<div class="msg-actions">
+            <button class="mini-btn primary" data-retry-mgr="gemini_backup" data-retry-strict="true">ลองด้วย Gemini รอง</button>
+            <button class="mini-btn" data-retry-mgr="gemini" data-retry-strict="true">ลองด้วย Gemini หลัก</button>
+            <button class="mini-btn" data-retry-mgr="auto" data-retry-strict="false">ให้ Groq/OR สรุปแทนรอบนี้</button>
+          </div>`
+        : (m.isError ? '' : `<div class="msg-actions">
+            <button class="mini-btn" data-act="copy" data-idx="${idx}">คัดลอก</button>
+            <button class="mini-btn ${ag.id === 'world' ? 'primary' : ''}" data-act="toWorld" data-idx="${idx}">+ เข้าไฟล์โลก</button>
+            <button class="mini-btn ${ag.id === 'character' ? 'primary' : ''}" data-act="toChar" data-idx="${idx}">+ เข้าตัวละคร</button>
+            <button class="mini-btn ${ag.id === 'plot' || ag.id === 'manager' || ag.id === 'research' ? 'primary' : ''}" data-act="toNote" data-idx="${idx}">+ เข้าแกน/ปม</button>
+          </div>`);
+
       return `<div class="msg ai ${isMgr ? 'is-manager' : ''} ${m.isError ? 'is-error' : ''}" style="--role-color:${ag.color}">
         <div class="msg-head">
           <span class="msg-author">
@@ -1052,13 +1088,9 @@ function renderChat() {
           </span>
           <span>${esc(metaRight)}</span>
         </div>
+        ${m.fallbackReason && !m.isError ? `<div class="fallback-note">↳ สลับโมเดลเพราะ: ${esc(m.fallbackReason)}</div>` : ''}
         <div class="msg-body">${formatMd(m.text)}</div>
-        ${m.isError ? '' : `<div class="msg-actions">
-          <button class="mini-btn" data-act="copy" data-idx="${idx}">คัดลอก</button>
-          <button class="mini-btn ${ag.id === 'world' ? 'primary' : ''}" data-act="toWorld" data-idx="${idx}">+ เข้าไฟล์โลก</button>
-          <button class="mini-btn ${ag.id === 'character' ? 'primary' : ''}" data-act="toChar" data-idx="${idx}">+ เข้าตัวละคร</button>
-          <button class="mini-btn ${ag.id === 'plot' || ag.id === 'manager' || ag.id === 'research' ? 'primary' : ''}" data-act="toNote" data-idx="${idx}">+ เข้าแกน/ปม</button>
-        </div>`}
+        ${actionsHtml}
       </div>`;
     }).join('');
   }
@@ -1193,43 +1225,109 @@ function setSendBtnState(mode) {
   }
 }
 
+// แยก Gemini หลัก กับ Gemini รอง เป็นคนละกลุ่ม จะได้ยิงขนานกันจริงไม่รอกันเอง
 function groupByFamily(specialists) {
-  const buckets = { gemini: [], groq: [], openrouter: [], other: [] };
+  const buckets = { gemini: [], gemini_backup: [], groq: [], openrouter: [], other: [] };
   specialists.forEach(a => {
     const p = getSeatProvider(a.id);
-    if (p === 'gemini' || p === 'gemini_backup') buckets.gemini.push(a);
+    if (p === 'gemini') buckets.gemini.push(a);
+    else if (p === 'gemini_backup') buckets.gemini_backup.push(a);
     else if (p === 'groq') buckets.groq.push(a);
     else if (p === 'openrouter_free' || p === 'openrouter_pro') buckets.openrouter.push(a);
     else buckets.other.push(a);
   });
 
   const groups = [];
-  if (buckets.gemini.length) {
-    const wantsPrimary = buckets.gemini.some(a => getSeatProvider(a.id) === 'gemini');
-    const provider = (wantsPrimary && !isCooling('gemini')) ? 'gemini' : 'gemini_backup';
-    groups.push({ provider, agents: buckets.gemini });
-  }
-  if (buckets.groq.length) {
-    groups.push({ provider: 'groq', agents: buckets.groq });
-  }
+  if (buckets.gemini.length) groups.push({ provider: 'gemini', agents: buckets.gemini });
+  if (buckets.gemini_backup.length) groups.push({ provider: 'gemini_backup', agents: buckets.gemini_backup });
+  if (buckets.groq.length) groups.push({ provider: 'groq', agents: buckets.groq });
   if (buckets.openrouter.length) {
     const wantsPro = buckets.openrouter.some(a => getSeatProvider(a.id) === 'openrouter_pro');
     groups.push({ provider: wantsPro ? 'openrouter_pro' : 'openrouter_free', agents: buckets.openrouter });
   }
-  if (buckets.other.length) {
-    groups.push({ provider: 'auto', agents: buckets.other });
-  }
+  if (buckets.other.length) groups.push({ provider: 'auto', agents: buckets.other });
   return groups;
+}
+
+async function runManagerSummary(text, recent, orderedReports, overrideMode = null, overrideStrict = null, ignoreCooldown = false) {
+  const manager = getAgent('manager');
+  STATE.lastManagerCtx = { text, recent, orderedReports };
+  STATE.workingSet.add('manager');
+  renderTeam();
+
+  const lockGem = overrideStrict !== null ? overrideStrict : (STATE.config.lockManagerGemini !== false);
+  let pref = overrideMode || getSeatProvider('manager');
+  if (lockGem && !['gemini', 'gemini_backup'].includes(pref)) pref = 'gemini';
+
+  const mgrCtx = buildGroupContext(['manager'], text);
+  const mgrSys = manager.systemPrompt +
+    (mgrCtx.text ? `\n\n--- ข้อมูลภาพรวมจากไฟล์ ---\n${mgrCtx.text}` : '') +
+    `\n\n--- ความเห็นจากทีมแต่ละฝ่ายรอบนี้ ---\n${orderedReports.join('\n\n') || '(ไม่มีรายงานจากฝ่ายย่อย)'}`;
+
+  try {
+    const res = await callAgentOnce(
+      'manager',
+      [
+        { role: 'system', content: mgrSys },
+        ...recent.slice(-2),
+        { role: 'user', content: `โจทย์: ${text}\n\nกรุณาสรุปมติที่ประชุม ชี้จุดที่ฝ่ายต่างๆ แนะนำต่างกันหรือควรเชื่อมกัน บอกไฟล์ที่ควรอัปเดต และปิดด้วยคำถามตัดสินใจ 1 ข้อ` }
+      ],
+      pref,
+      { strictFamily: lockGem ? 'gemini' : '', ignoreCooldown }
+    );
+    STATE.messages.push({
+      role: 'assistant',
+      agentId: 'manager',
+      agentName: manager.name,
+      text: res.reply || '(ไม่ได้รับข้อความสรุป)',
+      providerUsed: res.providerUsed || 'AI',
+      fallbackUsed: !!res.fallbackUsed,
+      fallbackReason: res.fallbackReason || '',
+      latencyMs: res.latencyMs,
+      ctxInfo: `สรุปจาก ${orderedReports.length} ฝ่าย`
+    });
+  } catch (err) {
+    STATE.messages.push({
+      role: 'assistant',
+      agentId: 'manager',
+      agentName: manager.name,
+      text: (lockGem ? '⚠️ ฝ่ายผู้จัดการถูกล็อกเฉพาะ Gemini แต่ทั้ง Gemini หลักและรองตอบไม่สำเร็จ (ไม่สลับไป Groq/OR อัตโนมัติ):\n' : '⚠️ ฝ่ายผู้จัดการสรุปไม่สำเร็จ:\n') + err.message,
+      providerUsed: 'Error',
+      isError: true,
+      retryManager: true
+    });
+  } finally {
+    STATE.workingSet.delete('manager');
+  }
+}
+
+async function retryManager(mode, strictFlag) {
+  if (STATE.busy) return;
+  if (!STATE.lastManagerCtx) {
+    toast('ไม่มีบริบทรอบล่าสุดให้สรุปใหม่ครับ');
+    return;
+  }
+  const { text, recent, orderedReports } = STATE.lastManagerCtx;
+  STATE.busy = true;
+  setSendBtnState('busy');
+  try {
+    await runManagerSummary(text, recent, orderedReports, mode, strictFlag, true);
+  } finally {
+    STATE.busy = false;
+    STATE.workingSet.clear();
+    setSendBtnState('idle');
+    renderTeam();
+    renderChat();
+  }
 }
 
 async function runHybridRoom(text, recent) {
   const specialists = AGENTS.filter(a => STATE.attending.has(a.id) && a.id !== 'manager');
-  const manager = getAgent('manager');
   const groups = groupByFamily(specialists);
 
   STATE.messages.push({
     role: 'divider',
-    text: `ประชุม 3 สมอง • ยิงพร้อมกัน ${groups.length} ทีม → ผู้จัดการสรุป`
+    text: `ประชุม 3 สมอง • ยิงขนาน ${groups.length} ช่อง → ผู้จัดการสรุป`
   });
   renderChat();
 
@@ -1275,6 +1373,7 @@ ${guide}
           text: sec.text || '(ไม่มีข้อความ)',
           providerUsed: res.providerUsed || 'AI',
           fallbackUsed: !!res.fallbackUsed,
+          fallbackReason: res.fallbackReason || '',
           latencyMs: res.latencyMs,
           ctxInfo: ctx.badge
         });
@@ -1304,50 +1403,11 @@ ${guide}
     return;
   }
 
-  // Manager closes the meeting using every specialist's report
-  STATE.workingSet.add('manager');
-  renderTeam();
   const orderedReports = AGENTS
     .filter(a => a.id !== 'manager' && reportByRole[a.id])
     .map(a => reportByRole[a.id]);
 
-  const mgrCtx = buildGroupContext(['manager'], text);
-  const mgrSys = manager.systemPrompt +
-    (mgrCtx.text ? `\n\n--- ข้อมูลภาพรวมจากไฟล์ ---\n${mgrCtx.text}` : '') +
-    `\n\n--- ความเห็นจากทีมแต่ละฝ่ายรอบนี้ ---\n${orderedReports.join('\n\n') || '(ไม่มีรายงานจากฝ่ายย่อย)'}`;
-
-  try {
-    const res = await callAgentOnce(
-      'manager',
-      [
-        { role: 'system', content: mgrSys },
-        ...recent.slice(-2),
-        { role: 'user', content: `โจทย์: ${text}\n\nกรุณาสรุปมติที่ประชุม ชี้จุดที่ฝ่ายต่างๆ แนะนำต่างกันหรือควรเชื่อมกัน บอกไฟล์ที่ควรอัปเดต และปิดด้วยคำถามตัดสินใจ 1 ข้อ` }
-      ],
-      getSeatProvider('manager')
-    );
-    STATE.messages.push({
-      role: 'assistant',
-      agentId: 'manager',
-      agentName: manager.name,
-      text: res.reply || '(ไม่ได้รับข้อความสรุป)',
-      providerUsed: res.providerUsed || 'AI',
-      fallbackUsed: !!res.fallbackUsed,
-      latencyMs: res.latencyMs,
-      ctxInfo: `สรุปจาก ${orderedReports.length} ฝ่าย`
-    });
-  } catch (err) {
-    STATE.messages.push({
-      role: 'assistant',
-      agentId: 'manager',
-      agentName: manager.name,
-      text: '⚠️ ฝ่ายผู้จัดการสรุปไม่สำเร็จ: ' + err.message,
-      providerUsed: 'Error',
-      isError: true
-    });
-  } finally {
-    STATE.workingSet.delete('manager');
-  }
+  await runManagerSummary(text, recent, orderedReports);
 }
 
 async function runFastRoom(text, recent) {
@@ -1356,6 +1416,10 @@ async function runFastRoom(text, recent) {
   const manager = getAgent('manager');
   STATE.workingSet.add('manager');
   renderTeam();
+
+  const lockGem = STATE.config.lockManagerGemini !== false;
+  let pref = getSeatProvider('manager');
+  if (lockGem && !['gemini', 'gemini_backup'].includes(pref)) pref = 'gemini';
 
   const roleGuide = attendees.map(a => `- [[ROLE:${a.id}]] = ${a.name} (${a.role})`).join('\n');
   const sysPrompt = `คุณกำลังจำลอง "ห้องประชุมทีมเขียนบทนิยายอิงประวัติศาสตร์-ทะลุมิติ"
@@ -1373,7 +1437,8 @@ ${roleGuide}
     const res = await callAgentOnce(
       'manager',
       [{ role: 'system', content: sysPrompt }, ...recent, { role: 'user', content: text }],
-      getSeatProvider('manager')
+      pref,
+      { strictFamily: lockGem ? 'gemini' : '' }
     );
     const sections = parseRoomReply(res.reply || '', 'manager');
     sections.forEach((sec, idx) => {
@@ -1385,6 +1450,7 @@ ${roleGuide}
         text: sec.text,
         providerUsed: res.providerUsed || 'AI',
         fallbackUsed: !!res.fallbackUsed,
+        fallbackReason: idx === 0 ? (res.fallbackReason || '') : '',
         latencyMs: idx === sections.length - 1 ? res.latencyMs : 0,
         ctxInfo: ag.id === 'manager' ? ctx.badge : ''
       });
@@ -1396,7 +1462,6 @@ ${roleGuide}
 
 async function runMultiRoom(text, recent) {
   const specialists = AGENTS.filter(a => STATE.attending.has(a.id) && a.id !== 'manager');
-  const manager = getAgent('manager');
   STATE.messages.push({ role: 'divider', text: `ประชุมจริงแบบแยกคน • ${specialists.length + 1} ฝ่ายคุยต่อกัน` });
   renderChat();
 
@@ -1434,6 +1499,7 @@ async function runMultiRoom(text, recent) {
         text: replyText,
         providerUsed: res.providerUsed || 'AI',
         fallbackUsed: !!res.fallbackUsed,
+        fallbackReason: res.fallbackReason || '',
         latencyMs: res.latencyMs,
         ctxInfo: ctx.badge
       });
@@ -1458,45 +1524,7 @@ async function runMultiRoom(text, recent) {
     return;
   }
 
-  STATE.workingSet.add('manager');
-  renderTeam();
-  const mgrCtx = buildGroupContext(['manager'], text);
-  const mgrSys = manager.systemPrompt +
-    (mgrCtx.text ? `\n\n--- ข้อมูลภาพรวมจากไฟล์ ---\n${mgrCtx.text}` : '') +
-    `\n\n--- รายงานจากทุกฝ่ายรอบนี้ ---\n${transcript.join('\n\n') || '(ยังไม่มีรายงาน)'}`;
-
-  try {
-    const res = await callAgentOnce(
-      'manager',
-      [
-        { role: 'system', content: mgrSys },
-        ...recent.slice(-2),
-        { role: 'user', content: `โจทย์: ${text}\n\nกรุณาสรุปมติที่ประชุม ชี้จุดขัดแย้งระหว่างฝ่าย และแนะนำก้าวถัดไป` }
-      ],
-      getSeatProvider('manager')
-    );
-    STATE.messages.push({
-      role: 'assistant',
-      agentId: 'manager',
-      agentName: manager.name,
-      text: res.reply || '(ไม่ได้รับข้อความสรุป)',
-      providerUsed: res.providerUsed || 'AI',
-      fallbackUsed: !!res.fallbackUsed,
-      latencyMs: res.latencyMs,
-      ctxInfo: `สรุปจาก ${specialists.length} ฝ่าย`
-    });
-  } catch (err) {
-    STATE.messages.push({
-      role: 'assistant',
-      agentId: 'manager',
-      agentName: manager.name,
-      text: '⚠️ ฝ่ายผู้จัดการสรุปไม่สำเร็จ: ' + err.message,
-      providerUsed: 'Error',
-      isError: true
-    });
-  } finally {
-    STATE.workingSet.delete('manager');
-  }
+  await runManagerSummary(text, recent, transcript);
 }
 
 async function runSolo(text, recent) {
@@ -1505,12 +1533,16 @@ async function runSolo(text, recent) {
   renderTeam();
   const ctx = buildGroupContext([ag.id], text);
   const sysPrompt = ag.systemPrompt + (ctx.text ? `\n\n--- ข้อมูลจากไฟล์ ---\n${ctx.text}` : '');
+  const lockGem = ag.id === 'manager' && STATE.config.lockManagerGemini !== false;
+  let pref = getSeatProvider(ag.id);
+  if (lockGem && !['gemini', 'gemini_backup'].includes(pref)) pref = 'gemini';
 
   try {
     const res = await callAgentOnce(
       ag.id,
       [{ role: 'system', content: sysPrompt }, ...recent, { role: 'user', content: text }],
-      getSeatProvider(ag.id)
+      pref,
+      { strictFamily: lockGem ? 'gemini' : '' }
     );
     STATE.messages.push({
       role: 'assistant',
@@ -1519,6 +1551,7 @@ async function runSolo(text, recent) {
       text: res.reply || '(ไม่ได้รับข้อความตอบกลับ)',
       providerUsed: res.providerUsed || 'AI',
       fallbackUsed: !!res.fallbackUsed,
+      fallbackReason: res.fallbackReason || '',
       latencyMs: res.latencyMs,
       ctxInfo: ctx.badge
     });
@@ -1789,7 +1822,7 @@ function openContextPickerModal() {
 function openSettingsModal() {
   const p = STATE.providers;
   const provOpts = cur => ['auto','gemini','gemini_backup','openrouter_free','groq','openrouter_pro'].map(k =>
-    `<option value="${k}" ${cur === k ? 'selected' : ''}>${k === 'auto' ? '⚡ ออโต้ฟรี' : k === 'gemini' ? 'Gemini หลัก' : k === 'gemini_backup' ? 'Gemini รอง (ไว)' : k === 'openrouter_free' ? 'OpenRouter ฟรี' : k === 'groq' ? 'Groq ฟรี' : 'OR โปร (ใช้เครดิต)'}</option>`
+    `<option value="${k}" ${cur === k ? 'selected' : ''}>${k === 'auto' ? '⚡ ออโต้ฟรี' : k === 'gemini' ? 'Gemini หลัก' : k === 'gemini_backup' ? 'Gemini รอง' : k === 'openrouter_free' ? 'OpenRouter ฟรี' : k === 'groq' ? 'Groq ฟรี' : 'OR โปร (ใช้เครดิต)'}</option>`
   ).join('');
 
   const seatRows = AGENTS.map(a => `
@@ -1814,17 +1847,32 @@ function openSettingsModal() {
     <div class="field"><label>APP_PIN (ที่ตั้งไว้ใน Script Properties)</label><input id="s_pin" type="password" value="${esc(STATE.pin)}"></div>
 
     <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+    <label class="check-row" style="font-weight:600;color:var(--stamp);">
+      <input type="checkbox" id="s_lock_mgr_gem" ${STATE.config.lockManagerGemini !== false ? 'checked' : ''}>
+      ล็อก "ฝ่ายผู้จัดการ" ให้ใช้เฉพาะ Gemini (หลัก → รอง) เท่านั้น
+    </label>
+    <div class="field-hint" style="margin:-4px 0 10px 24px;">Groq และ OpenRouter จะไม่มาตอบแทนผู้จัดการ ถ้า Gemini พังทั้งคู่จะมีปุ่มให้คุณเลือกเอง</div>
+
     <div style="font-size:13px;font-weight:600;margin-bottom:4px;">แบ่งโมเดลประจำแต่ละฝ่าย</div>
-    <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:6px;">ถ้าตัวไหนรอคิวนานหรือพัง ระบบจะสลับไป <b>Gemini รอง → Groq → OpenRouter ฟรี</b> ในรอบเดียว และพักตัวที่พังไว้ 5 นาทีอัตโนมัติ</div>
     ${seatRows}
 
     <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
-    <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px;">ชื่อโมเดลแต่ละช่อง (เปลี่ยนเองได้ตลอด)</div>
-    <div class="field"><label>Gemini หลัก (ตัวฉลาดสุด)</label><input id="s_m_gem" value="${esc(STATE.config.geminiModel)}"></div>
+    <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px;">ชื่อโมเดลแต่ละช่อง (กด <b>ทดสอบ</b> เพื่อเช็กทันทีว่าใช้ได้ไหมและกี่วินาที)</div>
     <div class="field">
-      <label>Gemini รอง (สำรองไว / รับช่วงต่อเมื่อตัวหลักแน่น)</label>
-      <input id="s_m_gem_b" value="${esc(STATE.config.geminiBackupModel)}">
-      <div class="field-hint">ค่าเริ่มต้น: gemini-3.8-flash (ถ้ายังช้าหรือแน่นอยู่ เปลี่ยนเป็น gemini-3.5-flash-lite ได้)</div>
+      <label>Gemini หลัก (อาจรอนาน • เพดาน Apps Script คือ 360 วินาที)</label>
+      <div class="field-test-row">
+        <input id="s_m_gem" value="${esc(STATE.config.geminiModel)}">
+        <button class="mini-btn primary" type="button" id="btnTestGem">ทดสอบ</button>
+      </div>
+      <div class="test-out" id="test_gem_res"></div>
+    </div>
+    <div class="field">
+      <label>Gemini รอง (รับช่วงต่อจากตัวหลัก / ตัวคุมความไว)</label>
+      <div class="field-test-row">
+        <input id="s_m_gem_b" value="${esc(STATE.config.geminiBackupModel)}">
+        <button class="mini-btn primary" type="button" id="btnTestGemB">ทดสอบ</button>
+      </div>
+      <div class="test-out" id="test_gem_b_res"></div>
     </div>
     <div class="field"><label>OpenRouter ฟรี</label><input id="s_m_orf" value="${esc(STATE.config.openrouterFreeModel)}"></div>
     <div class="field"><label>Groq ฟรี</label><input id="s_m_groq" value="${esc(STATE.config.groqModel)}"></div>
@@ -1833,6 +1881,41 @@ function openSettingsModal() {
       <button class="primary-btn" id="btnSaveSettings">บันทึกและเชื่อมต่อ</button>
     </div>
   `);
+
+  const runModelTest = async (provider, inputId, outId, btnId) => {
+    const url = $('s_url').value.trim();
+    const pin = $('s_pin').value.trim();
+    const modelVal = $(inputId).value.trim();
+    const out = $(outId);
+    const btn = $(btnId);
+    if (!url || !pin) {
+      out.style.color = 'var(--stamp)';
+      out.textContent = 'กรุณาใส่ Web App URL และ PIN ก่อนครับ';
+      return;
+    }
+    STATE.url = url;
+    STATE.pin = pin;
+    btn.disabled = true;
+    out.style.color = 'var(--text-muted)';
+    out.textContent = `กำลังทดสอบ ${modelVal}...`;
+    try {
+      const models = getModelsPayload();
+      if (provider === 'gemini') models.gemini = modelVal;
+      if (provider === 'gemini_backup') models.geminiBackup = modelVal;
+      const res = await apiCall({ action: 'testModel', provider, models });
+      out.style.color = 'var(--accent)';
+      out.textContent = `✓ ใช้ได้ (${formatLatency(res.latencyMs)}) • ${res.modelUsed || modelVal}`;
+    } catch (e) {
+      out.style.color = 'var(--stamp)';
+      out.textContent = '✗ ' + e.message;
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  $('btnTestGem').onclick = () => runModelTest('gemini', 's_m_gem', 'test_gem_res', 'btnTestGem');
+  $('btnTestGemB').onclick = () => runModelTest('gemini_backup', 's_m_gem_b', 'test_gem_b_res', 'btnTestGemB');
+
   $('btnSaveSettings').onclick = async () => {
     STATE.url = $('s_url').value.trim();
     STATE.pin = $('s_pin').value.trim();
@@ -1845,9 +1928,13 @@ function openSettingsModal() {
     STATE.config.openrouterFreeModel = $('s_m_orf').value.trim() || DEFAULT_CONFIG.openrouterFreeModel;
     STATE.config.groqModel = $('s_m_groq').value.trim() || DEFAULT_CONFIG.groqModel;
     STATE.config.openrouterProModel = $('s_m_orp').value.trim() || DEFAULT_CONFIG.openrouterProModel;
+    STATE.config.lockManagerGemini = $('s_lock_mgr_gem').checked;
     AGENTS.forEach(a => {
       STATE.config['seat_' + a.id] = $('s_seat_' + a.id).value;
     });
+    if (STATE.config.lockManagerGemini && !['gemini', 'gemini_backup'].includes(STATE.config.seat_manager)) {
+      STATE.config.seat_manager = 'gemini';
+    }
     STATE.cooldowns = {};
 
     saveLocalCache();
@@ -1880,7 +1967,7 @@ $('btnSettings').onclick = openSettingsModal;
 $('btnSync').onclick = syncFromSheet;
 $('btnSmartCtx').onclick = () => { STATE.smartContext = !STATE.smartContext; updateContextPill(); toast(STATE.smartContext ? 'เปิดแนบไฟล์อัตโนมัติแล้ว' : 'ปิดแนบอัตโนมัติ'); };
 $('btnPickCtx').onclick = openContextPickerModal;
-$('btnClearChat').onclick = () => { STATE.messages = []; renderChat(); toast('เริ่มรอบประชุมใหม่แล้ว'); };
+$('btnClearChat').onclick = () => { STATE.messages = []; STATE.lastManagerCtx = null; renderChat(); toast('เริ่มรอบประชุมใหม่แล้ว'); };
 
 $('roomMode').onchange = e => {
   STATE.roomMode = e.target.value;
@@ -1925,6 +2012,11 @@ $('promptChips').onclick = e => {
 };
 
 $('chatFeed').onclick = e => {
+  const rbtn = e.target.closest('[data-retry-mgr]');
+  if (rbtn) {
+    retryManager(rbtn.dataset.retryMgr, rbtn.dataset.retryStrict === 'true');
+    return;
+  }
   const btn = e.target.closest('[data-act]');
   if (!btn) return;
   const msg = STATE.messages[Number(btn.dataset.idx)];
